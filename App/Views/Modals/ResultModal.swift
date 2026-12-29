@@ -7,25 +7,11 @@ struct ResultModal: View {
     let onReset: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            // ヘッダー
-            HStack {
-                Text("計算結果")
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.appTextPrimary)
-
-                Spacer()
-
-                ModalCloseButton(action: onDismiss)
-            }
-            .padding(16)
-
-            Divider()
-
+        ModalCard(title: "計算結果", maxHeight: 704, onDismiss: onDismiss) {
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: Space.large) {
                     // 点数表示
-                    VStack(spacing: 16) {
+                    VStack(spacing: Space.medium) {
                         // 和了者がもらう合計点
                         totalPointsView
 
@@ -33,47 +19,23 @@ struct ResultModal: View {
                         paymentView
 
                         // 翻数・符のバッジ
-                        HStack(spacing: 16) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "star.fill")
-                                    .font(.system(size: 14))
-                                Text("\(score.hand.totalHan)翻")
-                                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                            }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(
-                                Capsule()
-                                    .fill(Color.appPrimary)
-                            )
+                        HStack(spacing: Space.medium) {
+                            CapsuleBadge(text: "\(score.hand.totalHan)翻", systemImage: "star.fill", color: .appPrimary, fontSize: 16)
 
-                            HStack(spacing: 8) {
-                                Image(systemName: "square.grid.3x3.fill")
-                                    .font(.system(size: 14))
-                                Text("\(score.hand.fu)符")
-                                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                            }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(
-                                Capsule()
-                                    .fill(Color.appAccent)
-                            )
+                            CapsuleBadge(text: "\(score.hand.fu)符", systemImage: "square.grid.3x3.fill", color: .appAccent, fontSize: 16)
                         }
                     }
-                    .padding(24)
+                    .padding(Space.large)
                     .frame(maxWidth: .infinity)
                     .background(
-                        RoundedRectangle(cornerRadius: 24)
+                        RoundedRectangle(cornerRadius: Radius.large)
                             .fill(Color.appBackground.opacity(0.5))
                     )
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Space.medium)
 
                     // 役の一覧（内訳）
                     if !score.hand.yaku.isEmpty {
-                        VStack(alignment: .leading, spacing: 16) {
+                        VStack(alignment: .leading, spacing: Space.medium) {
                             Text("内訳")
                                 .font(.system(size: 18, weight: .bold, design: .rounded))
                                 .foregroundStyle(Color.appTextPrimary)
@@ -81,7 +43,7 @@ struct ResultModal: View {
                             VStack(spacing: 0) {
                                 ForEach(Array(score.hand.yaku.enumerated()), id: \.element.id) { index, yaku in
                                     HStack {
-                                        HStack(spacing: 8) {
+                                        HStack(spacing: Space.small) {
                                             Circle()
                                                 .fill(Color.appPrimary.opacity(0.2))
                                                 .frame(width: 8, height: 8)
@@ -97,41 +59,39 @@ struct ResultModal: View {
                                             .font(.system(size: 16, weight: .bold, design: .rounded))
                                             .foregroundStyle(Color.appPrimary)
                                     }
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 16)
+                                    .padding(.horizontal, Space.medium)
+                                    .padding(.vertical, Space.medium)
 
                                     if index < score.hand.yaku.count - 1 {
                                         Divider()
-                                            .padding(.leading, 16)
+                                            .padding(.leading, Space.medium)
                                     }
                                 }
                             }
                             .background(
-                                RoundedRectangle(cornerRadius: 16)
+                                RoundedRectangle(cornerRadius: Radius.medium)
                                     .fill(Color.white.opacity(0.5))
                             )
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, Space.medium)
                     }
                 }
-                .padding(.vertical, 16)
+                .padding(.vertical, Space.medium)
             }
-
-            Divider()
-
-            // フッター（スクロールしても常に表示）
-            HStack(spacing: 16) {
+        } footer: {
+            // スクロールしても常に表示
+            HStack(spacing: Space.medium) {
                 Button {
                     onReset()
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.small) {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 16, weight: .semibold))
                         Text("リセット")
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                     }
                     .foregroundStyle(Color.appTextPrimary)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Space.small)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(
                         Capsule()
@@ -147,28 +107,20 @@ struct ResultModal: View {
                 Button {
                     onDismiss()
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.small) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 16, weight: .semibold))
                         Text("完了")
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                     }
                     .foregroundStyle(.white)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Space.small)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .glassEffect(.regular.tint(Color.appAccent).interactive(), in: .capsule)
                 }
                 .buttonStyle(.plain)
             }
-            .padding(16)
         }
-        .frame(maxWidth: 600, maxHeight: 704)
-        .background(
-            RoundedRectangle(cornerRadius: 24)
-                .fill(Color.white)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .padding(16)
     }
 
     private var totalPointsView: some View {
@@ -207,7 +159,7 @@ struct ResultModal: View {
             paymentCell(payer: "子1人につき", amount: "\(fromEach)点")
 
         case .nonDealerTsumo(let fromDealer, let fromNonDealer):
-            HStack(spacing: 8) {
+            HStack(spacing: Space.small) {
                 paymentCell(payer: "子1人につき", amount: "\(fromNonDealer)点")
                 paymentCell(payer: "親", amount: "\(fromDealer)点")
             }
@@ -220,7 +172,7 @@ struct ResultModal: View {
     }
 
     private func paymentCell(payer: LocalizedStringKey, amount: LocalizedStringKey) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.small) {
             Text(payer)
                 .font(.system(size: 16, weight: .medium, design: .rounded))
                 .foregroundStyle(Color.appTextSecondary)
@@ -231,11 +183,11 @@ struct ResultModal: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.5)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 16)
+        .padding(.horizontal, Space.small)
+        .padding(.vertical, Space.medium)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: Radius.medium)
                 .fill(Color.white)
         )
         .accessibilityElement(children: .combine)

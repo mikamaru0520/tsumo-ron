@@ -17,26 +17,3 @@ struct ModalOverlay<Content: View>: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: true)
     }
 }
-
-/// モーダル右上の閉じる（×）ボタン
-struct ModalCloseButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Color.appTextPrimary)
-                .frame(width: 48, height: 48)
-                .background(
-                    Circle()
-                        .fill(Color.appTextSecondary.opacity(0.15))
-                )
-        }
-        .accessibilityLabel("閉じる")
-    }
-}
-
-#Preview("閉じるボタン") {
-    ModalCloseButton {}
-}

@@ -10,113 +10,56 @@ struct YakuHelpModal: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        ModalCard(title: definition?.name ?? "役の説明", onDismiss: onDismiss) {
             if let def = definition {
-                // ヘッダー（役名）
-                HStack {
-                    Text(def.name)
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color.appTextPrimary)
-
-                    Spacer()
-
-                    ModalCloseButton(action: onDismiss)
-                }
-                .padding()
-
-                Divider()
-
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: Space.large) {
                         // 翻数バッジ
-                        HStack(spacing: 8) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "star.fill")
-                                    .font(.system(size: 14))
-                                Text("門前 \(def.menzenHan)翻")
-                                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                            }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(
-                                Capsule()
-                                    .fill(Color.appPrimary)
-                            )
+                        HStack(spacing: Space.small) {
+                            CapsuleBadge(text: "門前 \(def.menzenHan)翻", systemImage: "star.fill", color: .appPrimary)
 
                             if let nakiHan = def.nakiHan {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "person.2.fill")
-                                        .font(.system(size: 14))
-                                    Text("鳴き \(nakiHan)翻")
-                                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                                }
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 8)
-                                .background(
-                                    Capsule()
-                                        .fill(Color.appAccent)
-                                )
+                                CapsuleBadge(text: "鳴き \(nakiHan)翻", systemImage: "person.2.fill", color: .appAccent)
                             } else {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.system(size: 14))
-                                    Text("鳴き 不可")
-                                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                                }
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 8)
-                                .background(
-                                    Capsule()
-                                        .fill(Color.appTextSecondary)
-                                )
+                                CapsuleBadge(text: "鳴き 不可", systemImage: "xmark.circle.fill", color: .appTextSecondary)
                             }
                         }
-                        .padding(.horizontal)
+                        .padding(.horizontal, Space.medium)
 
                         // 説明文
                         Text(def.description)
                             .font(.system(size: 16, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
-                            .lineSpacing(8)
-                            .padding(.horizontal)
+                            .lineSpacing(Space.small)
+                            .padding(.horizontal, Space.medium)
 
                         // 牌姿例
                         if let example = def.example {
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: Space.small) {
                                 Text("牌姿の例")
                                     .font(.system(size: 16, weight: .bold, design: .rounded))
                                     .foregroundStyle(Color.appTextPrimary)
 
                                 HandView(example: example)
-                                    .padding()
+                                    .padding(Space.medium)
                                     .frame(maxWidth: .infinity)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 16)
+                                        RoundedRectangle(cornerRadius: Radius.medium)
                                             .fill(Color.white.opacity(0.5))
                                     )
                             }
-                            .padding(.horizontal)
+                            .padding(.horizontal, Space.medium)
                         }
                     }
-                    .padding(.vertical)
+                    .padding(.vertical, Space.medium)
                 }
             } else {
                 Text("役の情報が見つかりません")
                     .font(.system(.body, design: .rounded))
                     .foregroundStyle(Color.appTextSecondary)
-                    .padding()
+                    .padding(Space.medium)
             }
         }
-        .frame(maxWidth: 600)
-        .background(
-            RoundedRectangle(cornerRadius: 24)
-                .fill(Color.white)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .padding(16)
     }
 }
 
