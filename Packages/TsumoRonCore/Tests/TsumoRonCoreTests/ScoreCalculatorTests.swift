@@ -175,4 +175,66 @@ struct ScoreCalculatorTests {
             Issue.record("Expected dealerRon payment")
         }
     }
+
+    /// 期待する支払い（基本点から求めた点数を直接記載）
+    struct Expected: Sendable {
+        let han: Int
+        let fu: Int
+        let childRon: Int
+        let dealerRon: Int
+        let childTsumoFromDealer: Int
+        let childTsumoFromChild: Int
+        let dealerTsumo: Int
+    }
+
+    static let expectedScores: [Expected] = [
+        // 4翻でも満貫に届かない符
+        Expected(han: 4, fu: 20, childRon: 5200, dealerRon: 7700, childTsumoFromDealer: 2600, childTsumoFromChild: 1300, dealerTsumo: 2600),
+        Expected(han: 4, fu: 25, childRon: 6400, dealerRon: 9600, childTsumoFromDealer: 3200, childTsumoFromChild: 1600, dealerTsumo: 3200),
+    ]
+    // 満貫（5翻）
+    + [5].map { Expected(han: $0, fu: 30, childRon: 8000, dealerRon: 12000, childTsumoFromDealer: 4000, childTsumoFromChild: 2000, dealerTsumo: 4000) }
+    // 跳満（6-7翻）
+    + [6, 7].map { Expected(han: $0, fu: 30, childRon: 12000, dealerRon: 18000, childTsumoFromDealer: 6000, childTsumoFromChild: 3000, dealerTsumo: 6000) }
+    // 倍満（8-10翻）
+    + [8, 9, 10].map { Expected(han: $0, fu: 30, childRon: 16000, dealerRon: 24000, childTsumoFromDealer: 8000, childTsumoFromChild: 4000, dealerTsumo: 8000) }
+    // 三倍満（11-12翻）
+    + [11, 12].map { Expected(han: $0, fu: 30, childRon: 24000, dealerRon: 36000, childTsumoFromDealer: 12000, childTsumoFromChild: 6000, dealerTsumo: 12000) }
+
+    @Test("4翻20・25符と5〜12翻の点数（親子・ツモロン）", arguments: expectedScores)
+    func limitScores(expected: Expected) {
+        func payment(_ playerType: PlayerType, _ winType: WinType) -> Payment {
+            calculator.calculate(hand: Hand(
+                yaku: [Yaku(id: "test", name: "テスト役", han: expected.han)],
+                fu: expected.fu,
+                playerType: playerType,
+                winType: winType
+            )).payment
+        }
+
+        if case .nonDealerRon(let total) = payment(.nonDealer, .ron) {
+            #expect(total == expected.childRon)
+        } else {
+            Issue.record("Expected nonDealerRon payment")
+        }
+
+        if case .dealerRon(let total) = payment(.dealer, .ron) {
+            #expect(total == expected.dealerRon)
+        } else {
+            Issue.record("Expected dealerRon payment")
+        }
+
+        if case .nonDealerTsumo(let fromDealer, let fromNonDealer) = payment(.nonDealer, .tsumo) {
+            #expect(fromDealer == expected.childTsumoFromDealer)
+            #expect(fromNonDealer == expected.childTsumoFromChild)
+        } else {
+            Issue.record("Expected nonDealerTsumo payment")
+        }
+
+        if case .dealerTsumo(let fromEach) = payment(.dealer, .tsumo) {
+            #expect(fromEach == expected.dealerTsumo)
+        } else {
+            Issue.record("Expected dealerTsumo payment")
+        }
+    }
 }

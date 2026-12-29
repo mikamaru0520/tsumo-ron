@@ -18,40 +18,32 @@ public struct ScoreCalculator: Sendable {
                 winType: hand.winType
             )
         }
-        // 数え役満（11翻、12翻）
+        // 三倍満（11-12翻）
         else if han >= 11 {
-            payment = calculateYakuman(
-                yakumanCount: 1,
+            payment = calculateLimit(
+                basePoints: 6000,
                 playerType: hand.playerType,
                 winType: hand.winType
             )
         }
-        // 三倍満（10翻）
+        // 倍満（8-10翻）
         else if han >= 8 {
             payment = calculateLimit(
-                basePoints: hand.playerType == .dealer ? 12000 : 8000,
+                basePoints: 4000,
                 playerType: hand.playerType,
                 winType: hand.winType
             )
         }
-        // 倍満（6-7翻）
+        // 跳満（6-7翻）
         else if han >= 6 {
             payment = calculateLimit(
-                basePoints: hand.playerType == .dealer ? 6000 : 4000,
+                basePoints: 3000,
                 playerType: hand.playerType,
                 winType: hand.winType
             )
         }
-        // 跳満（5翻）
-        else if han == 5 {
-            payment = calculateLimit(
-                basePoints: hand.playerType == .dealer ? 3000 : 2000,
-                playerType: hand.playerType,
-                winType: hand.winType
-            )
-        }
-        // 満貫（4翻、3翻60符以上、4翻30符）
-        else if han == 4 || (han == 3 && fu >= 60) {
+        // 満貫（5翻、4翻30符以上、3翻60符以上）
+        else if han == 5 || (han == 4 && fu >= 30) || (han == 3 && fu >= 60) {
             payment = calculateLimit(
                 basePoints: 2000,
                 playerType: hand.playerType,
