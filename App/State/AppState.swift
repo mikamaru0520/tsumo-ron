@@ -115,7 +115,7 @@ final class AppState {
             return false
         }
 
-        // 立直と両立直は同時に選択不可
+        // 立直とダブル立直は同時に選択不可
         if yakuId == "riichi" && selectedYaku.contains("double_riichi") {
             return false
         }

@@ -26,7 +26,7 @@ extension Yaku {
         Yaku(id: "haitei", name: "海底摸月", han: 1),
         Yaku(id: "houtei", name: "河底撈魚", han: 1),
         Yaku(id: "rinshan", name: "嶺上開花", han: 1),
-        Yaku(id: "chankan", name: "槍槓", han: 1),
+        Yaku(id: "chankan", name: "搶槓", han: 1),
         Yaku(id: "ton", name: "東", han: 1),
         Yaku(id: "nan", name: "南", han: 1),
         Yaku(id: "sha", name: "西", han: 1),
@@ -36,7 +36,7 @@ extension Yaku {
         Yaku(id: "chun", name: "中", han: 1),
 
         // 2翻
-        Yaku(id: "double_riichi", name: "両立直", han: 2),
+        Yaku(id: "double_riichi", name: "ダブル立直", han: 2),
         Yaku(id: "sanshoku_doujun", name: "三色同順", han: 2),
         Yaku(id: "ittsu", name: "一気通貫", han: 2),
         Yaku(id: "chantai", name: "混全帯么九", han: 2),

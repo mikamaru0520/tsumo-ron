@@ -59,7 +59,7 @@ extension YakuDefinition {
         "tsumo": YakuDefinition(
             id: "tsumo",
             name: "門前清自摸和",
-            ruby: "メンゼンツモ",
+            ruby: "メンゼンチンツモホー",
             menzenHan: 1,
             description: "鳴かずに門前で手牌を揃え、自分でツモして和了したときに付きます。他家からの放銃ではなく、自分で引いてきた牌で上がることが条件です。"
         ),
@@ -67,7 +67,7 @@ extension YakuDefinition {
         "haitei": YakuDefinition(
             id: "haitei",
             name: "海底摸月",
-            ruby: "ハイテイ",
+            ruby: "ハイテイモウユエ",
             menzenHan: 1,
             nakiHan: 1,
             description: "その局の最後の牌をツモって和了すると成立します。山の最後の1枚で上がる偶然役です。"
@@ -76,7 +76,7 @@ extension YakuDefinition {
         "houtei": YakuDefinition(
             id: "houtei",
             name: "河底撈魚",
-            ruby: "ホーテイ",
+            ruby: "ホウテイラオユイ",
             menzenHan: 1,
             nakiHan: 1,
             description: "その局の最後の捨て牌でロン和了すると成立します。誰かが最後に捨てた牌で上がる偶然役です。"
@@ -85,7 +85,7 @@ extension YakuDefinition {
         "rinshan": YakuDefinition(
             id: "rinshan",
             name: "嶺上開花",
-            ruby: "リンシャン",
+            ruby: "リンシャンカイホウ",
             menzenHan: 1,
             nakiHan: 1,
             description: "槓をした直後に引く嶺上牌でツモ和了すると成立します。カンの補充牌で上がる偶然役です。"
@@ -93,7 +93,7 @@ extension YakuDefinition {
 
         "chankan": YakuDefinition(
             id: "chankan",
-            name: "槍槓",
+            name: "搶槓",
             ruby: "チャンカン",
             menzenHan: 1,
             nakiHan: 1,
@@ -102,7 +102,7 @@ extension YakuDefinition {
 
         "double_riichi": YakuDefinition(
             id: "double_riichi",
-            name: "両立直",
+            name: "ダブル立直",
             ruby: "ダブルリーチ",
             menzenHan: 2,
             description: "配牌時点で既にテンパイしており、第一打でリーチをかけると成立します。2翻役で、親なら配牌直後にリーチできます。"
@@ -121,7 +121,7 @@ extension YakuDefinition {
         "tanyao": YakuDefinition(
             id: "tanyao",
             name: "断么九",
-            ruby: "タンヤオ",
+            ruby: "タンヤオチュウ",
             menzenHan: 1,
             nakiHan: 1,
             description: "1・9牌と字牌を一切使わず、2〜8の数牌だけで手を作ります。中張牌のみの手で、鳴いても成立します。",
@@ -207,7 +207,7 @@ extension YakuDefinition {
         "toitoi": YakuDefinition(
             id: "toitoi",
             name: "対々和",
-            ruby: "トイトイ",
+            ruby: "トイトイホー",
             menzenHan: 2,
             nakiHan: 2,
             description: "4面子すべてを刻子で揃えます。順子を一切使わず、同じ牌3枚の組み合わせだけで手を作ります。",
@@ -217,7 +217,7 @@ extension YakuDefinition {
         "sanshoku_doujun": YakuDefinition(
             id: "sanshoku_doujun",
             name: "三色同順",
-            ruby: "サンシキ",
+            ruby: "サンショクドウジュン",
             menzenHan: 2,
             nakiHan: 1,
             description: "萬子・筒子・索子で同じ数字の順子を作ります。例えば234の萬・筒・索を揃えると成立します。鳴くと1翻に下がります。",
@@ -227,7 +227,7 @@ extension YakuDefinition {
         "sanshoku_doukou": YakuDefinition(
             id: "sanshoku_doukou",
             name: "三色同刻",
-            ruby: "サンショクドーコー",
+            ruby: "サンショクドウコウ",
             menzenHan: 2,
             nakiHan: 2,
             description: "萬子・筒子・索子で同じ数字の刻子を作ります。例えば666の萬・筒・索を揃えると成立します。",
@@ -237,7 +237,7 @@ extension YakuDefinition {
         "ittsu": YakuDefinition(
             id: "ittsu",
             name: "一気通貫",
-            ruby: "イッキツーカン",
+            ruby: "イッキツウカン",
             menzenHan: 2,
             nakiHan: 1,
             description: "同じ種類の牌で123・456・789の3つの順子を作ります。1から9まで一直線に繋がった形です。鳴くと1翻に下がります。",
@@ -247,7 +247,7 @@ extension YakuDefinition {
         "chantai": YakuDefinition(
             id: "chantai",
             name: "混全帯么九",
-            ruby: "チャンタ",
+            ruby: "ホンチャンタイヤオチュウ",
             menzenHan: 2,
             nakiHan: 1,
             description: "すべての面子と雀頭に1・9牌または字牌を含み、順子が1つ以上あります。鳴くと1翻に下がります。",
@@ -257,7 +257,7 @@ extension YakuDefinition {
         "sanankou": YakuDefinition(
             id: "sanankou",
             name: "三暗刻",
-            ruby: "サンアンコー",
+            ruby: "サンアンコ",
             menzenHan: 2,
             nakiHan: 2,
             description: "暗刻（鳴かずに作った刻子）を3つ揃えます。ポンせずに自力で同じ牌を3枚集めた組が3つあることが条件です。"
@@ -285,7 +285,7 @@ extension YakuDefinition {
         "honroutou": YakuDefinition(
             id: "honroutou",
             name: "混老頭",
-            ruby: "ホンロートー",
+            ruby: "ホンロウトウ",
             menzenHan: 2,
             nakiHan: 2,
             description: "1・9牌と字牌だけで手を作ります。刻子のみの形で、すべて端牌で構成されます。",
@@ -305,7 +305,7 @@ extension YakuDefinition {
         "junchan": YakuDefinition(
             id: "junchan",
             name: "純全帯么九",
-            ruby: "ジュンチャン",
+            ruby: "ジュンチャンタイヤオチュウ",
             menzenHan: 3,
             nakiHan: 2,
             description: "すべての面子と雀頭に1・9牌を含み、順子が1つ以上あります。チャンタから字牌を除いた形です。鳴くと2翻に下がります。",
@@ -337,7 +337,7 @@ extension YakuDefinition {
         "kokushi": YakuDefinition(
             id: "kokushi",
             name: "国士無双",
-            ruby: "コクシムソー",
+            ruby: "コクシムソウ",
             menzenHan: 13,
             description: "1・9牌と字牌の13種類を1枚ずつ集め、そのうち1種類を雀頭にします。特殊形の門前限定役満です。"
         ),
@@ -345,7 +345,7 @@ extension YakuDefinition {
         "suuankou": YakuDefinition(
             id: "suuankou",
             name: "四暗刻",
-            ruby: "スーアンコー",
+            ruby: "スーアンコ",
             menzenHan: 13,
             description: "暗刻を4つ揃えます。一切鳴かずに、すべての面子を自力で刻子にする門前限定役満です。"
         ),
@@ -389,7 +389,7 @@ extension YakuDefinition {
         "chinroutou": YakuDefinition(
             id: "chinroutou",
             name: "清老頭",
-            ruby: "チンロートー",
+            ruby: "チンロウトウ",
             menzenHan: 13,
             nakiHan: 13,
             description: "1・9牌だけで手を作ります。混老頭から字牌を除き、端牌のみの刻子で構成される役満です。"
@@ -407,7 +407,7 @@ extension YakuDefinition {
         "chuuren": YakuDefinition(
             id: "chuuren",
             name: "九蓮宝燈",
-            ruby: "チューレンポートー",
+            ruby: "チュウレンポウトウ",
             menzenHan: 13,
             description: "1種類の数牌で1112345678999の形を作り、同種の任意の牌で和了します。門前限定の役満です。"
         ),

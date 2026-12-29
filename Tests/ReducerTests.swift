@@ -387,7 +387,7 @@ struct ReducerTests {
         #expect(state.calculatedScore?.payment.totalPoints == 32000)
     }
 
-    @Test("海底摸月・河底撈魚・嶺上開花・槍槓は鳴いても選べる", arguments: ["haitei", "houtei", "rinshan", "chankan"])
+    @Test("海底摸月・河底撈魚・嶺上開花・搶槓は鳴いても選べる", arguments: ["haitei", "houtei", "rinshan", "chankan"])
     func situationalYakuSelectableWhenNaki(id: String) {
         let state = calculate([id])
         reducer.reduce(state: state, intent: .nakiToggled)
@@ -396,7 +396,7 @@ struct ReducerTests {
         #expect(state.totalHan == 1)
     }
 
-    @Test("立直と両立直は同時に選択不可")
+    @Test("立直とダブル立直は同時に選択不可")
     func riichiAndDoubleRiichiMutuallyExclusive() {
         let state = calculate(["riichi"])
         #expect(!state.isSelectable("double_riichi"))
