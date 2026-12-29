@@ -13,18 +13,18 @@ struct TileView: View {
     var body: some View {
         ZStack {
             // 背景（アイボリー）
-            RoundedRectangle(cornerRadius: 6)
+            RoundedRectangle(cornerRadius: 8)
                 .fill(Color(red: 0.98, green: 0.96, blue: 0.93))
                 .shadow(color: .black.opacity(0.15), radius: 3, x: 0, y: 2)
 
             // 和了牌のハイライト
             if isWinning {
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(Color.appAccentYellow, lineWidth: 3)
             }
 
             // 牌の内容
-            VStack(spacing: 1) {
+            VStack(spacing: 0) {
                 // 上部：数字や文字
                 switch tile {
                 case .manzu(let num):
@@ -37,7 +37,7 @@ struct TileView: View {
                     jihaiContent(type)
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
 
                 // 下部：ペンギン
                 penguinView()
@@ -46,7 +46,7 @@ struct TileView: View {
             .padding(.top, 4)
             .padding(.horizontal, 2)
         }
-        .frame(width: 36, height: 50)
+        .frame(width: 40, height: 56)
     }
 
     // MARK: - 萬子
@@ -90,7 +90,7 @@ struct TileView: View {
                 }
             }
         }
-        .frame(height: 18)
+        .frame(height: 24)
     }
 
     private func pinzuLayout(_ num: Int) -> [[Int]] {

@@ -20,29 +20,17 @@ struct YakuHelpModal: View {
 
                     Spacer()
 
-                    Button {
-                        onDismiss()
-                    } label: {
-                        Text("閉じる")
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color.appTextSecondary)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(
-                                RoundedRectangle(cornerRadius: 20)
-                                    .strokeBorder(Color.appTextSecondary, lineWidth: 1.5)
-                            )
-                    }
+                    ModalCloseButton(action: onDismiss)
                 }
                 .padding()
 
                 Divider()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 24) {
                         // 翻数バッジ
-                        HStack(spacing: 12) {
-                            HStack(spacing: 6) {
+                        HStack(spacing: 8) {
+                            HStack(spacing: 8) {
                                 Image(systemName: "star.fill")
                                     .font(.system(size: 14))
                                 Text("門前 \(def.menzenHan)翻")
@@ -57,7 +45,7 @@ struct YakuHelpModal: View {
                             )
 
                             if let nakiHan = def.nakiHan {
-                                HStack(spacing: 6) {
+                                HStack(spacing: 8) {
                                     Image(systemName: "person.2.fill")
                                         .font(.system(size: 14))
                                     Text("鳴き \(nakiHan)翻")
@@ -71,7 +59,7 @@ struct YakuHelpModal: View {
                                         .fill(Color.appAccent)
                                 )
                             } else {
-                                HStack(spacing: 6) {
+                                HStack(spacing: 8) {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.system(size: 14))
                                     Text("鳴き 不可")
@@ -92,12 +80,12 @@ struct YakuHelpModal: View {
                         Text(def.description)
                             .font(.system(size: 16, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
-                            .lineSpacing(6)
+                            .lineSpacing(8)
                             .padding(.horizontal)
 
                         // 牌姿例
                         if let example = def.example {
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 8) {
                                 Text("牌姿の例")
                                     .font(.system(size: 16, weight: .bold, design: .rounded))
                                     .foregroundStyle(Color.appTextPrimary)
@@ -106,7 +94,7 @@ struct YakuHelpModal: View {
                                     .padding()
                                     .frame(maxWidth: .infinity)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 20)
+                                        RoundedRectangle(cornerRadius: 16)
                                             .fill(Color.white.opacity(0.5))
                                     )
                             }
@@ -127,8 +115,8 @@ struct YakuHelpModal: View {
             RoundedRectangle(cornerRadius: 24)
                 .fill(Color.white)
         )
-        .glassEffect()
-        .padding(20)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding(16)
     }
 }
 

@@ -13,29 +13,17 @@ struct YakuhaiHelpModal: View {
 
                 Spacer()
 
-                Button {
-                    onDismiss()
-                } label: {
-                    Text("閉じる")
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color.appTextSecondary)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: 20)
-                                .strokeBorder(Color.appTextSecondary, lineWidth: 1.5)
-                        )
-                }
+                ModalCloseButton(action: onDismiss)
             }
-            .padding(20)
+            .padding(16)
 
             Divider()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 24) {
                     // 翻数バッジ
-                    HStack(spacing: 12) {
-                        HStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        HStack(spacing: 8) {
                             Image(systemName: "star.fill")
                                 .font(.system(size: 14))
                             Text("1翻/種")
@@ -49,7 +37,7 @@ struct YakuhaiHelpModal: View {
                                 .fill(Color.appPrimary)
                         )
 
-                        HStack(spacing: 6) {
+                        HStack(spacing: 8) {
                             Image(systemName: "person.2.fill")
                                 .font(.system(size: 14))
                             Text("鳴き 可")
@@ -66,16 +54,16 @@ struct YakuhaiHelpModal: View {
                     .padding(.horizontal)
 
                     // 説明文
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("役牌とは、三元牌（白・發・中）や場風牌・自風牌を刻子（同じ牌3枚）で揃えた時に成立する役です。")
                             .font(.system(size: 16, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
-                            .lineSpacing(6)
+                            .lineSpacing(8)
 
                         Text("各役牌ごとに1翻が加算されます。複数の役牌を揃えれば、その分だけ翻数が増えます。")
                             .font(.system(size: 16, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
-                            .lineSpacing(6)
+                            .lineSpacing(8)
                     }
                     .padding(.horizontal)
 
@@ -89,17 +77,17 @@ struct YakuhaiHelpModal: View {
                             yakuhaiRow(title: "三元牌", items: ["白（ハク）", "發（ハツ）", "中（チュン）"])
 
                             Divider()
-                                .padding(.leading, 20)
+                                .padding(.leading, 16)
 
                             yakuhaiRow(title: "場風牌", items: ["現在の場の風（東場なら東、南場なら南）"])
 
                             Divider()
-                                .padding(.leading, 20)
+                                .padding(.leading, 16)
 
                             yakuhaiRow(title: "自風牌", items: ["自分の座っている風（東家なら東、南家なら南など）"])
                         }
                         .background(
-                            RoundedRectangle(cornerRadius: 20)
+                            RoundedRectangle(cornerRadius: 16)
                                 .fill(Color.white.opacity(0.5))
                         )
                     }
@@ -111,7 +99,7 @@ struct YakuhaiHelpModal: View {
                             .font(.system(size: 16, weight: .bold, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
 
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .top, spacing: 8) {
                                 Text("•")
                                     .foregroundStyle(Color.appPrimary)
@@ -144,7 +132,7 @@ struct YakuhaiHelpModal: View {
                     }
                     .padding(.horizontal)
                 }
-                .padding(.vertical, 20)
+                .padding(.vertical, 16)
             }
         }
         .frame(maxWidth: 600)
@@ -152,8 +140,8 @@ struct YakuhaiHelpModal: View {
             RoundedRectangle(cornerRadius: 24)
                 .fill(Color.white)
         )
-        .glassEffect()
-        .padding(20)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding(16)
     }
 
     @ViewBuilder
@@ -170,7 +158,7 @@ struct YakuhaiHelpModal: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
+        .padding(16)
     }
 }
 

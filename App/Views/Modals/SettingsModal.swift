@@ -16,28 +16,16 @@ struct SettingsModal: View {
 
                 Spacer()
 
-                Button {
-                    onDismiss()
-                } label: {
-                    Text("閉じる")
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color.appTextSecondary)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: 20)
-                                .strokeBorder(Color.appTextSecondary, lineWidth: 1.5)
-                        )
-                }
+                ModalCloseButton(action: onDismiss)
             }
-            .padding(20)
+            .padding(16)
 
             Divider()
 
             // 設定項目
             VStack(spacing: 0) {
                 Toggle(isOn: $kuiTan) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("喰いタンあり")
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
@@ -48,13 +36,13 @@ struct SettingsModal: View {
                     }
                 }
                 .tint(Color.appPrimary)
-                .padding(20)
+                .padding(16)
 
                 Divider()
-                    .padding(.leading, 20)
+                    .padding(.leading, 16)
 
                 Toggle(isOn: $kiriage) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("切り上げ満貫")
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
@@ -65,13 +53,13 @@ struct SettingsModal: View {
                     }
                 }
                 .tint(Color.appPrimary)
-                .padding(20)
+                .padding(16)
 
                 Divider()
-                    .padding(.leading, 20)
+                    .padding(.leading, 16)
 
                 Toggle(isOn: $kazoe) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("数え役満")
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
@@ -82,18 +70,18 @@ struct SettingsModal: View {
                     }
                 }
                 .tint(Color.appPrimary)
-                .padding(20)
+                .padding(16)
             }
 
             Spacer()
         }
-        .frame(maxWidth: 500, maxHeight: 400)
+        .frame(maxWidth: 504, maxHeight: 400)
         .background(
             RoundedRectangle(cornerRadius: 24)
                 .fill(Color.white)
         )
-        .glassEffect()
-        .padding(20)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding(16)
     }
 }
 

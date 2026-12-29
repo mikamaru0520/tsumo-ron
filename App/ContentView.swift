@@ -26,7 +26,7 @@ struct ContentView: View {
 
                 // スクロール可能なコンテンツ
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 24) {
                         // 役のセクション
                         ForEach(yakuByHan, id: \.han) { group in
                             yakuSection(han: group.han, yaku: group.yaku)
@@ -36,7 +36,7 @@ struct ContentView: View {
                         otherSection
                     }
                     .padding()
-                    .padding(.bottom, 100)
+                    .padding(.bottom, 104)
                 }
             }
 
@@ -44,8 +44,10 @@ struct ContentView: View {
             VStack {
                 Spacer()
                 calculateButton
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 20)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
+                    // 結果モーダルの下からはみ出して見えるため隠す
+                    .opacity(state.isResultPresented ? 0 : 1)
             }
         }
         .overlay {
@@ -110,22 +112,22 @@ struct ContentView: View {
             Circle()
                 .fill(Color.appPrimary.opacity(0.3))
                 .frame(width: 400, height: 400)
-                .blur(radius: 100)
-                .offset(x: -100, y: -200)
+                .blur(radius: 104)
+                .offset(x: -104, y: -200)
 
             // ぼかし円 - ミント
             Circle()
                 .fill(Color.appAccent.opacity(0.25))
-                .frame(width: 350, height: 350)
-                .blur(radius: 90)
-                .offset(x: 150, y: 100)
+                .frame(width: 352, height: 352)
+                .blur(radius: 88)
+                .offset(x: 152, y: 104)
 
             // ぼかし円 - イエロー
             Circle()
                 .fill(Color.appAccentYellow.opacity(0.2))
-                .frame(width: 300, height: 300)
+                .frame(width: 304, height: 304)
                 .blur(radius: 80)
-                .offset(x: -50, y: 400)
+                .offset(x: -48, y: 400)
         }
     }
 
@@ -134,7 +136,7 @@ struct ContentView: View {
     private var customToolbar: some View {
         HStack {
             // ロゴマーク + タイトル
-            HStack(spacing: 12) {
+            HStack(spacing: 16) {
                 TsumoRonMark(size: 32)
 
                 Text("ツモロン")
@@ -151,12 +153,13 @@ struct ContentView: View {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 20))
                     .foregroundStyle(Color.appTextPrimary)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 48, height: 48)
+                    .glassEffect(.regular.interactive(), in: .circle)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         .background(.ultraThinMaterial)
     }
 
@@ -171,13 +174,13 @@ struct ContentView: View {
                 .foregroundStyle(Color.appTextPrimary)
 
             // 役ボタン
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 ForEach(yaku, id: \.id) { def in
                     yakuButtonRow(def)
                 }
             }
         }
-        .padding(20)
+        .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 24)
                 .fill(Color.white.opacity(0.85))
@@ -224,8 +227,9 @@ struct ContentView: View {
                             )
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 8)
+                .frame(minHeight: 56)
                 .background(
                     Capsule()
                         .fill(
@@ -269,7 +273,7 @@ struct ContentView: View {
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.appTextPrimary)
 
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 // 役牌
                 HStack {
                     Text("役牌")
@@ -288,7 +292,7 @@ struct ContentView: View {
                     }
 
                     // ステッパー
-                    HStack(spacing: 12) {
+                    HStack(spacing: 16) {
                         Button {
                             send(.yakuhaiCountChanged(max(0, state.yakuhaiCount - 1)))
                         } label: {
@@ -301,7 +305,7 @@ struct ContentView: View {
                         Text("\(state.yakuhaiCount)")
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
-                            .frame(minWidth: 30)
+                            .frame(minWidth: 32)
 
                         Button {
                             send(.yakuhaiCountChanged(min(4, state.yakuhaiCount + 1)))
@@ -327,7 +331,7 @@ struct ContentView: View {
 
                     Spacer()
 
-                    HStack(spacing: 12) {
+                    HStack(spacing: 16) {
                         Button {
                             send(.doraCountChanged(max(0, state.doraCount - 1)))
                         } label: {
@@ -340,7 +344,7 @@ struct ContentView: View {
                         Text("\(state.doraCount)")
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(Color.appTextPrimary)
-                            .frame(minWidth: 30)
+                            .frame(minWidth: 32)
 
                         Button {
                             send(.doraCountChanged(state.doraCount + 1))
@@ -406,7 +410,7 @@ struct ContentView: View {
                 )
 
                 // 親/子
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("親/子")
                         .font(.system(size: 14, weight: .medium, design: .rounded))
                         .foregroundStyle(Color.appTextSecondary)
@@ -427,7 +431,7 @@ struct ContentView: View {
                 )
 
                 // ツモ/ロン
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("ツモ/ロン")
                         .font(.system(size: 14, weight: .medium, design: .rounded))
                         .foregroundStyle(Color.appTextSecondary)
@@ -448,7 +452,7 @@ struct ContentView: View {
                 )
             }
         }
-        .padding(20)
+        .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 24)
                 .fill(Color.white.opacity(0.85))
@@ -462,7 +466,7 @@ struct ContentView: View {
         Button {
             send(.calculateTapped)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 16) {
                 Text(state.hasYaku ? "計算する" : "役を選んでください")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
 
@@ -471,8 +475,8 @@ struct ContentView: View {
 
                     Text("\(state.totalHan)翻")
                         .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
                         .background(
                             Capsule()
                                 .fill(.white.opacity(0.3))
@@ -480,12 +484,17 @@ struct ContentView: View {
                 }
             }
             .foregroundStyle(state.hasYaku ? .white : Color.appTextPrimary)
-            .padding(.horizontal, 28)
-            .padding(.vertical, 18)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background {
+                // 後ろの役ボタンが透けて文字と重ならないよう、不透明にする
+                Capsule().fill(Color.white)
+                Capsule().fill(state.hasYaku ? Color.appAccent : Color.appTextSecondary.opacity(0.3))
+            }
+            .shadow(color: .black.opacity(0.16), radius: 8, x: 0, y: 8)
         }
-        .buttonStyle(.glassProminent)
-        .tint(state.hasYaku ? Color.appAccent : Color.appTextSecondary)
+        .buttonStyle(CalculateButtonStyle())
         .disabled(!state.hasYaku)
         .sensoryFeedback(.impact, trigger: state.isResultPresented)
     }
@@ -494,6 +503,15 @@ struct ContentView: View {
 
     private func send(_ intent: AppIntent) {
         reducer.reduce(state: state, intent: intent)
+    }
+}
+
+/// 計算ボタンのスタイル。無効のときも案内の文字が読めるよう、薄くしない
+private struct CalculateButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 
