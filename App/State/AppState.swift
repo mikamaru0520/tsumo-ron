@@ -26,24 +26,55 @@ final class AppState {
 
     init() {}
 
-    /// 選択された役の合計翻数
-    var totalHan: Int {
-        var han = 0
+    /// 選択できる符（20符は平和ツモ、25符は七対子だけなので含めない）
+    static let selectableFu = [30, 40, 50, 60, 70, 80, 90, 100, 110]
 
-        // 役の翻数
-        for yakuId in selectedYaku {
-            if let def = YakuDefinition.definitions[yakuId] {
-                han += isNaki && def.nakiHan != nil ? def.nakiHan! : def.menzenHan
-            }
+    /// 役によって決まる符。決まらない場合は nil
+    var fixedFu: Int? {
+        if selectedYaku.contains("chiitoitsu") {
+            return 25
+        }
+        if selectedYaku.contains("pinfu") {
+            return winType == .tsumo ? 20 : 30
+        }
+        return nil
+    }
+
+    /// 計算に使う符
+    var effectiveFu: Int {
+        fixedFu ?? fu
+    }
+
+    /// 点数に数える役（役牌・ドラを含む）
+    /// 役満があるときは、通常の役・役牌・ドラを数えない
+    var countedYaku: [Yaku] {
+        let definitions = selectedYaku.sorted().compactMap { YakuDefinition.definitions[$0] }
+        var yaku = definitions.map { def in
+            Yaku(
+                id: def.id,
+                name: def.name,
+                han: isNaki ? (def.nakiHan ?? def.menzenHan) : def.menzenHan,
+                isYakuman: def.isYakuman
+            )
         }
 
-        // 役牌
-        han += yakuhaiCount
+        let yakuman = yaku.filter(\.isYakuman)
+        if !yakuman.isEmpty {
+            return yakuman
+        }
 
-        // ドラ
-        han += doraCount
+        if yakuhaiCount > 0 {
+            yaku.append(Yaku(id: "yakuhai", name: "役牌", han: yakuhaiCount))
+        }
+        if doraCount > 0 {
+            yaku.append(Yaku(id: "dora", name: "ドラ", han: doraCount))
+        }
+        return yaku
+    }
 
-        return han
+    /// 点数に数える役の合計翻数
+    var totalHan: Int {
+        countedYaku.reduce(0) { $0 + $1.han }
     }
 
     /// 役が1つ以上選択されているか（役牌・ドラは除く）
@@ -81,6 +112,14 @@ final class AppState {
             return false
         }
         if yakuId == "junchan" && selectedYaku.contains("chantai") {
+            return false
+        }
+
+        // 立直と両立直は同時に選択不可
+        if yakuId == "riichi" && selectedYaku.contains("double_riichi") {
+            return false
+        }
+        if yakuId == "double_riichi" && selectedYaku.contains("riichi") {
             return false
         }
 

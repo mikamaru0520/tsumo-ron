@@ -324,4 +324,85 @@ struct ReducerTests {
         reducer.reduce(state: state, intent: .kazoeChanged(false))
         #expect(state.kazoe == false)
     }
+
+    // MARK: - 符・役満・複合の制約
+
+    private func calculate(_ yaku: [String], _ intents: [AppIntent] = []) -> AppState {
+        let state = AppState()
+        for intent in intents {
+            reducer.reduce(state: state, intent: intent)
+        }
+        for id in yaku {
+            reducer.reduce(state: state, intent: .yakuTapped(id))
+        }
+        reducer.reduce(state: state, intent: .calculateTapped)
+        return state
+    }
+
+    @Test("七対子は選んだ符に関係なく25符になる")
+    func chiitoitsuFuIsFixed() {
+        let state = calculate(["chiitoitsu"], [.fuChanged(110)])
+        #expect(state.calculatedScore?.hand.fu == 25)
+        #expect(state.calculatedScore?.payment.totalPoints == 1600)
+
+        // 七対子を外すと、選んでいた符に戻る
+        reducer.reduce(state: state, intent: .yakuTapped("chiitoitsu"))
+        #expect(state.effectiveFu == 110)
+    }
+
+    @Test("平和はツモなら20符、ロンなら30符になる")
+    func pinfuFuIsFixed() {
+        let tsumo = calculate(["pinfu", "tsumo"], [.fuChanged(40), .winTypeChanged(.tsumo)])
+        #expect(tsumo.calculatedScore?.hand.fu == 20)
+        #expect(tsumo.calculatedScore?.payment.totalPoints == 1500)  // 400/700
+
+        let ron = calculate(["pinfu"], [.fuChanged(40)])
+        #expect(ron.calculatedScore?.hand.fu == 30)
+        #expect(ron.calculatedScore?.payment.totalPoints == 1000)
+    }
+
+    @Test("20符と25符は手動で選べない")
+    func fu20And25NotSelectable() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .fuChanged(20))
+        #expect(state.fu == 30)
+        reducer.reduce(state: state, intent: .fuChanged(25))
+        #expect(state.fu == 30)
+    }
+
+    @Test("切り上げ満貫の設定が計算に反映される")
+    func kiriageSettingAffectsScore() {
+        let off = calculate(["honitsu", "tanyao"])
+        #expect(off.calculatedScore?.payment.totalPoints == 7700)
+
+        let on = calculate(["honitsu", "tanyao"], [.kiriageChanged(true)])
+        #expect(on.calculatedScore?.payment.totalPoints == 8000)
+    }
+
+    @Test("役満を選ぶと通常の役・役牌・ドラは数えない")
+    func yakumanExcludesOthers() {
+        let state = calculate(["kokushi", "riichi"], [.doraCountChanged(12), .yakuhaiCountChanged(1)])
+        #expect(state.totalHan == 13)
+        #expect(state.calculatedScore?.hand.yaku.map(\.id) == ["kokushi"])
+        #expect(state.calculatedScore?.payment.totalPoints == 32000)
+    }
+
+    @Test("海底摸月・河底撈魚・嶺上開花・槍槓は鳴いても選べる", arguments: ["haitei", "houtei", "rinshan", "chankan"])
+    func situationalYakuSelectableWhenNaki(id: String) {
+        let state = calculate([id])
+        reducer.reduce(state: state, intent: .nakiToggled)
+        #expect(state.selectedYaku == [id])
+        #expect(state.isSelectable(id))
+        #expect(state.totalHan == 1)
+    }
+
+    @Test("立直と両立直は同時に選択不可")
+    func riichiAndDoubleRiichiMutuallyExclusive() {
+        let state = calculate(["riichi"])
+        #expect(!state.isSelectable("double_riichi"))
+
+        reducer.reduce(state: state, intent: .yakuTapped("double_riichi"))
+        #expect(state.selectedYaku == ["double_riichi"])
+        #expect(!state.isSelectable("riichi"))
+    }
 }

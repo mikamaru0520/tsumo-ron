@@ -56,7 +56,7 @@ struct ScoreCalculatorTests {
         }
     }
 
-    @Test("子 30符4翻 ロン（満貫）")
+    @Test("子 30符4翻 ロン（切り上げ満貫あり）")
     func childRon30Fu4Han() {
         let hand = Hand(
             yaku: [Yaku(id: "test", name: "テスト役", han: 4)],
@@ -64,7 +64,7 @@ struct ScoreCalculatorTests {
             playerType: .nonDealer,
             winType: .ron
         )
-        let score = calculator.calculate(hand: hand)
+        let score = calculator.calculate(hand: hand, kiriageMangan: true)
 
         if case .nonDealerRon(let total) = score.payment {
             #expect(total == 8000)
@@ -236,5 +236,51 @@ struct ScoreCalculatorTests {
         } else {
             Issue.record("Expected dealerTsumo payment")
         }
+    }
+
+    private func childRon(_ yaku: [Yaku], fu: Int = 30, kiriageMangan: Bool = false) -> Int {
+        calculator.calculate(
+            hand: Hand(yaku: yaku, fu: fu, playerType: .nonDealer, winType: .ron),
+            kiriageMangan: kiriageMangan
+        ).payment.totalPoints
+    }
+
+    @Test("切り上げ満貫は4翻30符と3翻60符だけに影響する")
+    func kiriageMangan() {
+        func yaku(_ han: Int) -> [Yaku] { [Yaku(id: "test", name: "テスト役", han: han)] }
+
+        #expect(childRon(yaku(4), fu: 30) == 7700)
+        #expect(childRon(yaku(3), fu: 60) == 7700)
+        #expect(childRon(yaku(4), fu: 30, kiriageMangan: true) == 8000)
+        #expect(childRon(yaku(3), fu: 60, kiriageMangan: true) == 8000)
+
+        // 他の符・翻は変わらない
+        #expect(childRon(yaku(4), fu: 25, kiriageMangan: true) == 6400)
+        #expect(childRon(yaku(3), fu: 50, kiriageMangan: true) == 6400)
+        #expect(childRon(yaku(4), fu: 40) == 8000)
+        #expect(childRon(yaku(3), fu: 70) == 8000)
+    }
+
+    @Test("数え役満は26翻以上でも役満1つ分")
+    func kazoeYakumanIsSingle() {
+        #expect(childRon([Yaku(id: "test", name: "テスト役", han: 13)]) == 32000)
+        #expect(childRon([Yaku(id: "test", name: "テスト役", han: 26)]) == 32000)
+        // ドラだけで13翻以上あっても役満とは数えない
+        #expect(childRon([
+            Yaku(id: "test", name: "テスト役", han: 13),
+            Yaku(id: "dora", name: "ドラ", han: 13)
+        ]) == 32000)
+    }
+
+    @Test("役満に通常の役とドラは加算されず、役満の複合は加算される")
+    func yakumanIgnoresOthers() {
+        let daisangen = Yaku(id: "daisangen", name: "大三元", han: 13, isYakuman: true)
+        let tsuuiisou = Yaku(id: "tsuuiisou", name: "字一色", han: 13, isYakuman: true)
+        let daisuushii = Yaku(id: "daisuushii", name: "大四喜", han: 26, isYakuman: true)
+        let dora = Yaku(id: "dora", name: "ドラ", han: 13)
+
+        #expect(childRon([daisangen, dora]) == 32000)
+        #expect(childRon([daisangen, tsuuiisou]) == 64000)
+        #expect(childRon([daisuushii]) == 64000)
     }
 }

@@ -3,109 +3,48 @@ public struct ScoreCalculator: Sendable {
     public init() {}
 
     /// 点数を計算する
-    public func calculate(hand: Hand) -> Score {
-        let han = hand.totalHan
-        let fu = hand.fu
-
-        let payment: Payment
-
-        // 役満以上（13翻以上）
-        if han >= 13 {
-            let yakumanCount = han / 13
-            payment = calculateYakuman(
-                yakumanCount: yakumanCount,
-                playerType: hand.playerType,
-                winType: hand.winType
-            )
-        }
-        // 三倍満（11-12翻）
-        else if han >= 11 {
-            payment = calculateLimit(
-                basePoints: 6000,
-                playerType: hand.playerType,
-                winType: hand.winType
-            )
-        }
-        // 倍満（8-10翻）
-        else if han >= 8 {
-            payment = calculateLimit(
-                basePoints: 4000,
-                playerType: hand.playerType,
-                winType: hand.winType
-            )
-        }
-        // 跳満（6-7翻）
-        else if han >= 6 {
-            payment = calculateLimit(
-                basePoints: 3000,
-                playerType: hand.playerType,
-                winType: hand.winType
-            )
-        }
-        // 満貫（5翻、4翻30符以上、3翻60符以上）
-        else if han == 5 || (han == 4 && fu >= 30) || (han == 3 && fu >= 60) {
-            payment = calculateLimit(
-                basePoints: 2000,
-                playerType: hand.playerType,
-                winType: hand.winType
-            )
-        }
-        // 通常計算
-        else {
-            let basePoints = fu * (1 << (2 + han))
-            payment = calculateNormal(
-                basePoints: basePoints,
-                playerType: hand.playerType,
-                winType: hand.winType
-            )
-        }
-
-        return Score(hand: hand, payment: payment)
+    /// - Parameter kiriageMangan: 切り上げ満貫（4翻30符・3翻60符を満貫とする）を採用するか
+    public func calculate(hand: Hand, kiriageMangan: Bool = false) -> Score {
+        let base = basePoints(hand: hand, kiriageMangan: kiriageMangan)
+        return Score(
+            hand: hand,
+            payment: payment(basePoints: base, playerType: hand.playerType, winType: hand.winType)
+        )
     }
 
     // MARK: - Private
 
-    /// 役満の点数計算
-    private func calculateYakuman(
-        yakumanCount: Int,
-        playerType: PlayerType,
-        winType: WinType
-    ) -> Payment {
-        let basePoints = 8000 * yakumanCount
-        return calculateLimit(
-            basePoints: basePoints,
-            playerType: playerType,
-            winType: winType
-        )
-    }
+    /// 基本点を求める
+    private func basePoints(hand: Hand, kiriageMangan: Bool) -> Int {
+        // 役満: 通常の役とドラは点数に影響しない。複合した役満は倍数で数える
+        let yakumanHan = hand.yaku.filter(\.isYakuman).reduce(0) { $0 + $1.han }
+        if yakumanHan > 0 {
+            return 8000 * (yakumanHan / 13)
+        }
 
-    /// 満貫以上の点数計算
-    private func calculateLimit(
-        basePoints: Int,
-        playerType: PlayerType,
-        winType: WinType
-    ) -> Payment {
-        switch (playerType, winType) {
-        case (.dealer, .tsumo):
-            return .dealerTsumo(fromEach: roundUp(basePoints * 2))
-        case (.dealer, .ron):
-            return .dealerRon(total: roundUp(basePoints * 6))
-        case (.nonDealer, .tsumo):
-            return .nonDealerTsumo(
-                fromDealer: roundUp(basePoints * 2),
-                fromNonDealer: roundUp(basePoints)
-            )
-        case (.nonDealer, .ron):
-            return .nonDealerRon(total: roundUp(basePoints * 4))
+        switch hand.totalHan {
+        case 13...:
+            return 8000  // 数え役満（何翻でも役満1つ分）
+        case 11...12:
+            return 6000  // 三倍満
+        case 8...10:
+            return 4000  // 倍満
+        case 6...7:
+            return 3000  // 跳満
+        case 5:
+            return 2000  // 満貫
+        default:
+            let base = hand.fu * (1 << (2 + hand.totalHan))
+            // 4翻30符と3翻60符の基本点は1920
+            if kiriageMangan && base == 1920 {
+                return 2000
+            }
+            return min(base, 2000)  // 満貫が上限
         }
     }
 
-    /// 通常計算（満貫未満）
-    private func calculateNormal(
-        basePoints: Int,
-        playerType: PlayerType,
-        winType: WinType
-    ) -> Payment {
+    /// 基本点から支払いを求める
+    private func payment(basePoints: Int, playerType: PlayerType, winType: WinType) -> Payment {
         switch (playerType, winType) {
         case (.dealer, .tsumo):
             return .dealerTsumo(fromEach: roundUp(basePoints * 2))

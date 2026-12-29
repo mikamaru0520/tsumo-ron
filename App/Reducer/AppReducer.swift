@@ -17,6 +17,7 @@ final class AppReducer {
             state.doraCount = max(0, count)
 
         case .fuChanged(let fu):
+            guard AppState.selectableFu.contains(fu) else { return }
             state.fu = fu
 
         case .playerTypeChanged(let playerType):
@@ -103,41 +104,24 @@ final class AppReducer {
             state.selectedYaku.remove("honitsu")
         case "honitsu":
             state.selectedYaku.remove("chinitsu")
+        case "riichi":
+            state.selectedYaku.remove("double_riichi")
+        case "double_riichi":
+            state.selectedYaku.remove("riichi")
         default:
             break
         }
     }
 
     private func handleCalculate(state: AppState) {
-        // 役を構築
-        var yaku: [Yaku] = []
-
-        // 選択された役
-        for yakuId in state.selectedYaku {
-            if let def = YakuDefinition.definitions[yakuId] {
-                let han = state.isNaki && def.nakiHan != nil ? def.nakiHan! : def.menzenHan
-                yaku.append(Yaku(id: def.id, name: def.name, han: han))
-            }
-        }
-
-        // 役牌
-        if state.yakuhaiCount > 0 {
-            yaku.append(Yaku(id: "yakuhai", name: "役牌", han: state.yakuhaiCount))
-        }
-
-        // ドラ
-        if state.doraCount > 0 {
-            yaku.append(Yaku(id: "dora", name: "ドラ", han: state.doraCount))
-        }
-
         let hand = Hand(
-            yaku: yaku,
-            fu: state.fu,
+            yaku: state.countedYaku,
+            fu: state.effectiveFu,
             playerType: state.playerType,
             winType: state.winType
         )
 
-        state.calculatedScore = calculator.calculate(hand: hand)
+        state.calculatedScore = calculator.calculate(hand: hand, kiriageMangan: state.kiriage)
 
         // 他のモーダルを閉じてから開く
         state.isSettingsPresented = false

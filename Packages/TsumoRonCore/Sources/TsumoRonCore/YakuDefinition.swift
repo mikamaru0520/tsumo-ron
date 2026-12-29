@@ -30,6 +30,11 @@ public struct YakuDefinition: Sendable {
     public var isMenzenOnly: Bool {
         nakiHan == nil
     }
+
+    /// 役満かどうか
+    public var isYakuman: Bool {
+        menzenHan >= 13
+    }
 }
 
 extension YakuDefinition {
@@ -64,6 +69,7 @@ extension YakuDefinition {
             name: "海底摸月",
             ruby: "ハイテイ",
             menzenHan: 1,
+            nakiHan: 1,
             description: "その局の最後の牌をツモって和了すると成立します。山の最後の1枚で上がる偶然役です。"
         ),
 
@@ -72,6 +78,7 @@ extension YakuDefinition {
             name: "河底撈魚",
             ruby: "ホーテイ",
             menzenHan: 1,
+            nakiHan: 1,
             description: "その局の最後の捨て牌でロン和了すると成立します。誰かが最後に捨てた牌で上がる偶然役です。"
         ),
 
@@ -80,6 +87,7 @@ extension YakuDefinition {
             name: "嶺上開花",
             ruby: "リンシャン",
             menzenHan: 1,
+            nakiHan: 1,
             description: "槓をした直後に引く嶺上牌でツモ和了すると成立します。カンの補充牌で上がる偶然役です。"
         ),
 
@@ -88,6 +96,7 @@ extension YakuDefinition {
             name: "槍槓",
             ruby: "チャンカン",
             menzenHan: 1,
+            nakiHan: 1,
             description: "他家が加槓した牌でロン和了すると成立します。相手が刻子に1枚追加しようとした瞬間に横取りする形です。"
         ),
 

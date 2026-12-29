@@ -365,16 +365,23 @@ struct ContentView: View {
 
                     Spacer()
 
-                    Picker("", selection: Binding(
-                        get: { state.fu },
-                        set: { send(.fuChanged($0)) }
-                    )) {
-                        ForEach([20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110], id: \.self) { fu in
-                            Text("\(fu)符").tag(fu)
+                    if let fixedFu = state.fixedFu {
+                        // 七対子・平和は符が決まっているため選択不可
+                        Text("\(fixedFu)符（自動）")
+                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Color.appTextSecondary)
+                    } else {
+                        Picker("", selection: Binding(
+                            get: { state.fu },
+                            set: { send(.fuChanged($0)) }
+                        )) {
+                            ForEach(AppState.selectableFu, id: \.self) { fu in
+                                Text("\(fu)符").tag(fu)
+                            }
                         }
+                        .pickerStyle(.menu)
+                        .tint(Color.appPrimary)
                     }
-                    .pickerStyle(.menu)
-                    .tint(Color.appPrimary)
                 }
                 .padding(16)
                 .background(
