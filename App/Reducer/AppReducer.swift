@@ -47,6 +47,9 @@ final class AppReducer {
         case .kazoeChanged(let value):
             state.kazoe = value
 
+        case .tileDesignChanged(let design):
+            state.tileDesign = design
+
         case .calculateTapped:
             handleCalculate(state: state)
 

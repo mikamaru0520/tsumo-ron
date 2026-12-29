@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import TsumoRon
 import TsumoRonCore
@@ -404,5 +405,32 @@ struct ReducerTests {
         reducer.reduce(state: state, intent: .yakuTapped("double_riichi"))
         #expect(state.selectedYaku == ["double_riichi"])
         #expect(!state.isSelectable("riichi"))
+    }
+
+    @Test("牌のデザインは最初は本物風で、変更は次回の起動時にも残る")
+    func tileDesignIsSaved() throws {
+        let suiteName = "ReducerTests.tileDesignIsSaved"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let state = AppState(defaults: defaults)
+        #expect(state.tileDesign == .realistic)
+
+        reducer.reduce(state: state, intent: .tileDesignChanged(.penguin))
+        #expect(state.tileDesign == .penguin)
+        #expect(AppState(defaults: defaults).tileDesign == .penguin)
+    }
+
+    @Test("リセットしても牌のデザインは変わらない")
+    func resetKeepsTileDesign() throws {
+        let suiteName = "ReducerTests.resetKeepsTileDesign"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let state = AppState(defaults: defaults)
+        reducer.reduce(state: state, intent: .tileDesignChanged(.number))
+        reducer.reduce(state: state, intent: .resetTapped)
+        #expect(state.tileDesign == .number)
     }
 }

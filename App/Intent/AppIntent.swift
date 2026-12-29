@@ -15,6 +15,7 @@ enum AppIntent {
     case kuiTanChanged(Bool)
     case kiriageChanged(Bool)
     case kazoeChanged(Bool)
+    case tileDesignChanged(TileDesign)
 
     // モーダル
     case calculateTapped

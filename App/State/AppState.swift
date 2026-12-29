@@ -21,10 +21,20 @@ final class AppState {
     var kiriage: Bool = false   // 切り上げ満貫
     var kazoe: Bool = true      // 数え役満
 
+    // 表示設定（次回の起動時にも残す）
+    var tileDesign: TileDesign {
+        didSet { defaults.set(tileDesign.rawValue, forKey: Self.tileDesignKey) }
+    }
+    private static let tileDesignKey = "tileDesign"
+    private let defaults: UserDefaults
+
     // 計算結果
     var calculatedScore: Score? = nil
 
-    init() {}
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        tileDesign = defaults.string(forKey: Self.tileDesignKey).flatMap(TileDesign.init) ?? .realistic
+    }
 
     /// 選択できる符（20符は平和ツモ、25符は七対子だけなので含めない）
     static let selectableFu = [30, 40, 50, 60, 70, 80, 90, 100, 110]

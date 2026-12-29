@@ -64,7 +64,7 @@ struct ContentView: View {
 
             if let helpTarget = state.helpTarget, case .yaku(let yakuId) = helpTarget {
                 ModalOverlay {
-                    YakuHelpModal(yakuId: yakuId) {
+                    YakuHelpModal(yakuId: yakuId, tileDesign: state.tileDesign) {
                         send(.modalDismissed)
                     }
                 }
@@ -92,6 +92,10 @@ struct ContentView: View {
                         kazoe: Binding(
                             get: { state.kazoe },
                             set: { send(.kazoeChanged($0)) }
+                        ),
+                        tileDesign: Binding(
+                            get: { state.tileDesign },
+                            set: { send(.tileDesignChanged($0)) }
                         ),
                         onDismiss: { send(.modalDismissed) }
                     )

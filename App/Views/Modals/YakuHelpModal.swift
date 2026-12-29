@@ -3,6 +3,7 @@ import TsumoRonCore
 
 struct YakuHelpModal: View {
     let yakuId: String
+    var tileDesign: TileDesign = .realistic
     let onDismiss: () -> Void
 
     private var definition: YakuDefinition? {
@@ -40,7 +41,7 @@ struct YakuHelpModal: View {
                                     .font(.system(size: 16, weight: .bold, design: .rounded))
                                     .foregroundStyle(Color.appTextPrimary)
 
-                                HandView(example: example)
+                                HandView(example: example, design: tileDesign)
                                     .padding(Space.medium)
                                     .frame(maxWidth: .infinity)
                                     .background(
