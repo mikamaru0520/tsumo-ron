@@ -2,17 +2,8 @@ import SwiftUI
 import TsumoRonCore
 
 struct ContentView: View {
-    @State private var state = AppState()
+    @State private var state = AppState(defaults: .standard)
     private let reducer = AppReducer()
-
-    // 役を翻数ごとにグループ分け
-    private let yakuByHan: [(han: Int, yaku: [YakuDefinition])] = [
-        (1, YakuDefinition.definitions.values.filter { $0.menzenHan == 1 && !["ton", "nan", "sha", "pei", "haku", "hatsu", "chun"].contains($0.id) }.sorted(by: { $0.id < $1.id })),
-        (2, YakuDefinition.definitions.values.filter { $0.menzenHan == 2 }.sorted(by: { $0.id < $1.id })),
-        (3, YakuDefinition.definitions.values.filter { $0.menzenHan == 3 }.sorted(by: { $0.id < $1.id })),
-        (6, YakuDefinition.definitions.values.filter { $0.menzenHan == 6 }.sorted(by: { $0.id < $1.id })),
-        (13, YakuDefinition.definitions.values.filter { $0.menzenHan == 13 || $0.menzenHan == 26 }.sorted(by: { $0.id < $1.id }))
-    ]
 
     var body: some View {
         ZStack {
@@ -28,7 +19,7 @@ struct ContentView: View {
                 ScrollView {
                     VStack(spacing: Space.large) {
                         // 役のセクション
-                        ForEach(yakuByHan, id: \.han) { group in
+                        ForEach(YakuDefinition.groupedByHan, id: \.han) { group in
                             yakuSection(han: group.han, yaku: group.yaku)
                         }
 
@@ -50,6 +41,7 @@ struct ContentView: View {
                     .opacity(state.isResultPresented ? 0 : 1)
             }
         }
+        .sensoryFeedback(.selection, trigger: state.helpTarget != nil)
         .overlay {
             // モーダル
             if state.isResultPresented, let score = state.calculatedScore {
@@ -161,6 +153,7 @@ struct ContentView: View {
                     .glassEffect(.regular.interactive(), in: .circle)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("設定")
         }
         .padding(.horizontal, Space.medium)
         .padding(.vertical, Space.small)
@@ -241,12 +234,12 @@ struct ContentView: View {
             .disabled(!state.isSelectable(def.id))
             .opacity(state.isSelectable(def.id) ? 1.0 : 0.4)
             .sensoryFeedback(.selection, trigger: state.selectedYaku.contains(def.id))
+            .accessibilityAddTraits(state.selectedYaku.contains(def.id) ? .isSelected : [])
 
             // ? ボタン
             HelpButton(label: def.name) {
                 send(.helpTapped(.yaku(def.id)))
             }
-            .sensoryFeedback(.selection, trigger: state.helpTarget != nil)
         }
     }
 

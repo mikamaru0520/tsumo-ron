@@ -538,4 +538,29 @@ struct ReducerTests {
         reducer.reduce(state: state, intent: .yakuTapped("tanyao"))
         #expect(state.selectedYaku.isEmpty)
     }
+
+    @Test("ルール設定は次回の起動時にも残る")
+    func ruleSettingsAreSaved() throws {
+        let suiteName = "ReducerTests.ruleSettingsAreSaved"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let state = AppState(defaults: defaults)
+        #expect(state.kuiTan && !state.kiriage && state.kazoe)
+
+        reducer.reduce(state: state, intent: .kuiTanChanged(false))
+        reducer.reduce(state: state, intent: .kiriageChanged(true))
+        reducer.reduce(state: state, intent: .kazoeChanged(false))
+        reducer.reduce(state: state, intent: .resetTapped)
+
+        let next = AppState(defaults: defaults)
+        #expect(!next.kuiTan && next.kiriage && !next.kazoe)
+    }
+
+    @Test("内訳は画面と同じ順番で並ぶ")
+    func countedYakuFollowsDisplayOrder() {
+        let state = calculate(["pinfu", "tsumo", "riichi"], [.doraCountChanged(1)])
+        #expect(state.countedYaku.map(\.id) == ["riichi", "tsumo", "pinfu", "dora"])
+    }
 }

@@ -39,4 +39,11 @@ struct YakuRulesTests {
     func possiblePairs(a: String, b: String) {
         #expect(!YakuRules.conflicts(with: a).contains(b))
     }
+
+    @Test("すべての役が、画面の並びに1回ずつ入っている")
+    func displayOrderCoversAllYaku() {
+        #expect(YakuDefinition.displayOrder.count == YakuDefinition.definitions.count)
+        #expect(Set(YakuDefinition.displayOrder) == Set(YakuDefinition.definitions.keys))
+        #expect(YakuDefinition.groupedByHan.map(\.han) == [1, 2, 3, 6, 13])
+    }
 }

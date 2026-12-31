@@ -137,63 +137,6 @@ extension YakuDefinition {
             example: YakuExample.examples["iipeikou"]
         ),
 
-        // 役牌（1翻）
-        "ton": YakuDefinition(
-            id: "ton",
-            name: "東",
-            menzenHan: 1,
-            nakiHan: 1,
-            description: "東の刻子を作ると成立します。東場の東家、または南場でも場風として東の刻子で1翻です。"
-        ),
-
-        "nan": YakuDefinition(
-            id: "nan",
-            name: "南",
-            menzenHan: 1,
-            nakiHan: 1,
-            description: "南の刻子を作ると成立します。南場の南家、または場風として南の刻子で1翻です。"
-        ),
-
-        "sha": YakuDefinition(
-            id: "sha",
-            name: "西",
-            menzenHan: 1,
-            nakiHan: 1,
-            description: "西の刻子を作ると成立します。西場の西家、または場風として西の刻子で1翻です。"
-        ),
-
-        "pei": YakuDefinition(
-            id: "pei",
-            name: "北",
-            menzenHan: 1,
-            nakiHan: 1,
-            description: "北の刻子を作ると成立します。北場の北家、または場風として北の刻子で1翻です。"
-        ),
-
-        "haku": YakuDefinition(
-            id: "haku",
-            name: "白",
-            menzenHan: 1,
-            nakiHan: 1,
-            description: "白の刻子を作ると成立します。三元牌の1つで、鳴いても門前でも1翻付きます。"
-        ),
-
-        "hatsu": YakuDefinition(
-            id: "hatsu",
-            name: "發",
-            menzenHan: 1,
-            nakiHan: 1,
-            description: "發の刻子を作ると成立します。三元牌の1つで、鳴いても門前でも1翻付きます。"
-        ),
-
-        "chun": YakuDefinition(
-            id: "chun",
-            name: "中",
-            menzenHan: 1,
-            nakiHan: 1,
-            description: "中の刻子を作ると成立します。三元牌の1つで、鳴いても門前でも1翻付きます。"
-        ),
-
         // 2翻
         "chiitoitsu": YakuDefinition(
             id: "chiitoitsu",
@@ -438,4 +381,31 @@ extension YakuDefinition {
             description: "子が第一ツモで和了します。親の第一打後、誰にも鳴かれずに第一ツモで上がる門前限定役満です。"
         )
     ]
+}
+
+extension YakuDefinition {
+    /// 画面に並べる順番（同じ翻数の中で、よく出る役を先にする）
+    static let displayOrder: [String] = [
+        // 1翻
+        "riichi", "ippatsu", "tsumo", "tanyao", "pinfu", "iipeikou", "haitei", "houtei", "rinshan", "chankan",
+        // 2翻
+        "chiitoitsu", "toitoi", "sanshoku_doujun", "ittsu", "chantai", "sanankou", "double_riichi",
+        "honroutou", "shousangen", "sanshoku_doukou", "sankantsu",
+        // 3翻
+        "honitsu", "junchan", "ryanpeikou",
+        // 6翻
+        "chinitsu",
+        // 役満
+        "kokushi", "suuankou", "daisangen", "tsuuiisou", "shousuushii", "daisuushii", "ryuuiisou", "chinroutou",
+        "chuuren", "suukantsu", "tenhou", "chiihou"
+    ]
+
+    /// すべての役を画面に並べる順番で返す
+    public static let ordered: [YakuDefinition] = displayOrder.compactMap { definitions[$0] }
+
+    /// 門前の翻数ごとにまとめた役（役満は倍役満も含めて13翻にまとめる）
+    public static let groupedByHan: [(han: Int, yaku: [YakuDefinition])] = {
+        let groups = Dictionary(grouping: ordered) { min($0.menzenHan, 13) }
+        return groups.keys.sorted().map { (han: $0, yaku: groups[$0] ?? []) }
+    }()
 }

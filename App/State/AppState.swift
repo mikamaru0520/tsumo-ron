@@ -16,24 +16,40 @@ final class AppState {
     var isSettingsPresented: Bool = false
     var helpTarget: HelpTarget? = nil
 
-    // ルール設定
-    var kuiTan: Bool = true     // 喰いタンあり
-    var kiriage: Bool = false   // 切り上げ満貫
-    var kazoe: Bool = true      // 数え役満
+    // ルール設定（次回の起動時にも残す）
+    var kuiTan: Bool {     // 喰いタンあり
+        didSet { defaults?.set(kuiTan, forKey: Key.kuiTan) }
+    }
+    var kiriage: Bool {    // 切り上げ満貫
+        didSet { defaults?.set(kiriage, forKey: Key.kiriage) }
+    }
+    var kazoe: Bool {      // 数え役満
+        didSet { defaults?.set(kazoe, forKey: Key.kazoe) }
+    }
 
     // 表示設定（次回の起動時にも残す）
     var tileDesign: TileDesign {
-        didSet { defaults.set(tileDesign.rawValue, forKey: Self.tileDesignKey) }
+        didSet { defaults?.set(tileDesign.rawValue, forKey: Key.tileDesign) }
     }
-    private static let tileDesignKey = "tileDesign"
-    private let defaults: UserDefaults
+
+    private enum Key {
+        static let kuiTan = "kuiTan"
+        static let kiriage = "kiriage"
+        static let kazoe = "kazoe"
+        static let tileDesign = "tileDesign"
+    }
+    private let defaults: UserDefaults?
 
     // 計算結果
     var calculatedScore: Score? = nil
 
-    init(defaults: UserDefaults = .standard) {
+    /// - Parameter defaults: 設定の保存先。nil なら保存しない
+    init(defaults: UserDefaults? = nil) {
         self.defaults = defaults
-        tileDesign = defaults.string(forKey: Self.tileDesignKey).flatMap(TileDesign.init) ?? .realistic
+        kuiTan = defaults?.object(forKey: Key.kuiTan) as? Bool ?? true
+        kiriage = defaults?.object(forKey: Key.kiriage) as? Bool ?? false
+        kazoe = defaults?.object(forKey: Key.kazoe) as? Bool ?? true
+        tileDesign = defaults?.string(forKey: Key.tileDesign).flatMap(TileDesign.init) ?? .realistic
     }
 
     /// 選択できる符（20符は平和ツモ、25符は七対子だけなので含めない）
@@ -58,7 +74,7 @@ final class AppState {
     /// 点数に数える役（役牌・ドラを含む）
     /// 役満があるときは、通常の役・役牌・ドラを数えない
     var countedYaku: [Yaku] {
-        let definitions = selectedYaku.sorted().compactMap { YakuDefinition.definitions[$0] }
+        let definitions = YakuDefinition.ordered.filter { selectedYaku.contains($0.id) }
         var yaku = definitions.map { def in
             Yaku(
                 id: def.id,
