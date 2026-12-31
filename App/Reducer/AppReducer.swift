@@ -11,7 +11,7 @@ final class AppReducer {
             handleYakuTapped(state: state, yakuId: yakuId)
 
         case .yakuhaiCountChanged(let count):
-            state.yakuhaiCount = max(0, min(state.maxYakuhaiCount, count))
+            state.yakuhaiCount = max(state.minYakuhaiCount, min(state.maxYakuhaiCount, count))
 
         case .doraCountChanged(let count):
             state.doraCount = max(0, count)
@@ -28,16 +28,13 @@ final class AppReducer {
             }
 
         case .winTypeChanged(let winType):
-            state.winType = winType
-            // ツモだけ・ロンだけの役を外す
-            state.selectedYaku = state.selectedYaku.filter {
-                (YakuRules.requiredWinType(of: $0) ?? winType) == winType
-            }
+            changeWinType(state: state, to: winType)
 
         case .nakiToggled:
             state.isNaki.toggle()
             // 鳴きありにした場合、門前専用役などを除外
             removeUnavailableYaku(state: state)
+            addMenzenTsumo(state: state)
 
         case .kuiTanChanged(let value):
             state.kuiTan = value
@@ -82,6 +79,10 @@ final class AppReducer {
             state.selectedYaku.remove(yakuId)
             // 立直を外したら一発も外す
             removeUnavailableYaku(state: state)
+            // 門前のツモには必ず付く役なので、外したらロンに戻す
+            if yakuId == "tsumo" {
+                changeWinType(state: state, to: .ron)
+            }
             return
         }
 
@@ -98,6 +99,23 @@ final class AppReducer {
         }
         if let playerType = YakuRules.requiredPlayerType(of: yakuId) {
             state.playerType = playerType
+        }
+        addMenzenTsumo(state: state)
+    }
+
+    /// ツモ/ロンを切り替え、成立しなくなった役を外す
+    private func changeWinType(state: AppState, to winType: WinType) {
+        state.winType = winType
+        state.selectedYaku = state.selectedYaku.filter {
+            (YakuRules.requiredWinType(of: $0) ?? winType) == winType
+        }
+        addMenzenTsumo(state: state)
+    }
+
+    /// 門前でツモなら、門前清自摸和を選ぶ
+    private func addMenzenTsumo(state: AppState) {
+        if state.winType == .tsumo && !state.isNaki {
+            state.selectedYaku.insert("tsumo")
         }
     }
 

@@ -4,7 +4,7 @@ import TsumoRonCore
 @Observable
 final class AppState {
     var selectedYaku: Set<String> = []  // 選択された役のID
-    var yakuhaiCount: Int = 0           // 役牌の数（0-4）
+    var yakuhaiCount: Int = 0           // 入力された役牌の数（0-4）
     var doraCount: Int = 0              // ドラの数
     var fu: Int = 30
     var playerType: PlayerType = .nonDealer
@@ -89,8 +89,8 @@ final class AppState {
             return yakuman
         }
 
-        if yakuhaiCount > 0 {
-            yaku.append(Yaku(id: "yakuhai", name: "役牌", han: yakuhaiCount))
+        if effectiveYakuhaiCount > 0 {
+            yaku.append(Yaku(id: "yakuhai", name: "役牌", han: effectiveYakuhaiCount))
         }
         if doraCount > 0 {
             yaku.append(Yaku(id: "dora", name: "ドラ", han: doraCount))
@@ -133,6 +133,16 @@ final class AppState {
         }
 
         return yakuhaiCount == 0 || !YakuRules.conflicts(with: yakuId).contains(YakuRules.yakuhaiId)
+    }
+
+    /// 選べる役牌の数の下限（小三元を選んでいるときは2）
+    var minYakuhaiCount: Int {
+        selectedYaku.map(YakuRules.includedYakuhaiCount).max() ?? 0
+    }
+
+    /// 計算に使う役牌の数
+    var effectiveYakuhaiCount: Int {
+        max(yakuhaiCount, minYakuhaiCount)
     }
 
     /// 選べる役牌の数の上限（役牌と同時に成立しない役を選んでいるときは0）

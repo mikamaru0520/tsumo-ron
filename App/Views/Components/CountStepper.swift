@@ -4,6 +4,7 @@ import SwiftUI
 struct CountStepper: View {
     let label: String  // 読み上げ用の項目名
     let count: Int
+    var minCount = 0
     var maxCount: Int?
     let onChange: (Int) -> Void
 
@@ -16,8 +17,8 @@ struct CountStepper: View {
                     .font(.system(size: 24))
                     .foregroundStyle(Color.appTextSecondary)
             }
-            .disabled(count == 0)
-            .opacity(count == 0 ? 0.4 : 1)
+            .disabled(count <= minCount)
+            .opacity(count <= minCount ? 0.4 : 1)
             .accessibilityLabel("\(label)を減らす")
 
             Text("\(count)")

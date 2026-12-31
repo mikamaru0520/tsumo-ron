@@ -353,7 +353,7 @@ struct ReducerTests {
 
     @Test("平和はツモなら20符、ロンなら30符になる")
     func pinfuFuIsFixed() {
-        let tsumo = calculate(["pinfu", "tsumo"], [.fuChanged(40), .winTypeChanged(.tsumo)])
+        let tsumo = calculate(["pinfu"], [.fuChanged(40), .winTypeChanged(.tsumo)])
         #expect(tsumo.calculatedScore?.hand.fu == 20)
         #expect(tsumo.calculatedScore?.payment.totalPoints == 1500)  // 400/700
 
@@ -458,7 +458,7 @@ struct ReducerTests {
 
         // 反対に切り替えると役が外れる
         reducer.reduce(state: state, intent: .winTypeChanged(winType == .tsumo ? .ron : .tsumo))
-        #expect(state.selectedYaku.isEmpty)
+        #expect(!state.selectedYaku.contains(id))
     }
 
     @Test("立直・平和・門前清自摸和は、ツモ/ロンを触らなくてもツモの2700点になる")
@@ -474,11 +474,11 @@ struct ReducerTests {
         #expect(state.calculatedScore?.payment.totalPoints == 48000)
 
         reducer.reduce(state: state, intent: .yakuTapped("chiihou"))
-        #expect(state.selectedYaku == ["chiihou"])
+        #expect(state.selectedYaku == ["chiihou", "tsumo"])
         #expect(state.playerType == .nonDealer)
 
         reducer.reduce(state: state, intent: .playerTypeChanged(.dealer))
-        #expect(state.selectedYaku.isEmpty)
+        #expect(!state.selectedYaku.contains("chiihou"))
     }
 
     @Test("喰いタンなしでは、鳴いた断么九を選べない")
@@ -562,5 +562,56 @@ struct ReducerTests {
     func countedYakuFollowsDisplayOrder() {
         let state = calculate(["pinfu", "tsumo", "riichi"], [.doraCountChanged(1)])
         #expect(state.countedYaku.map(\.id) == ["riichi", "tsumo", "pinfu", "dora"])
+    }
+
+    @Test("門前でツモなら、門前清自摸和が自動で付く")
+    func menzenTsumoIsAutomatic() {
+        // 立直・平和を選んでツモに切り替えるだけ
+        let state = calculate(["riichi", "pinfu"])
+        reducer.reduce(state: state, intent: .winTypeChanged(.tsumo))
+        reducer.reduce(state: state, intent: .calculateTapped)
+        #expect(state.calculatedScore?.payment.totalPoints == 2700)
+
+        // 海底摸月を選んでツモになった場合も付く
+        #expect(calculate(["haitei"]).selectedYaku == ["haitei", "tsumo"])
+
+        // 鳴くと外れ、門前に戻すとまた付く
+        reducer.reduce(state: state, intent: .nakiToggled)
+        #expect(!state.selectedYaku.contains("tsumo"))
+        reducer.reduce(state: state, intent: .nakiToggled)
+        #expect(state.selectedYaku == ["tsumo"])
+    }
+
+    @Test("門前清自摸和を外すと、ロンに戻りツモの役も外れる")
+    func removingMenzenTsumoReturnsToRon() {
+        let state = calculate(["riichi", "haitei"])
+        #expect(state.winType == .tsumo)
+        reducer.reduce(state: state, intent: .yakuTapped("tsumo"))
+        #expect(state.winType == .ron)
+        #expect(state.selectedYaku == ["riichi"])
+    }
+
+    @Test("小三元には役牌2翻が自動で付く")
+    func shousangenIncludesYakuhai() {
+        let state = calculate(["shousangen"])
+        #expect(state.totalHan == 4)
+
+        // 2より減らせず、風牌の分は増やせる
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(1))
+        #expect(state.effectiveYakuhaiCount == 2)
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(3))
+        #expect(state.totalHan == 5)
+
+        // すでに役牌2つを入れていても、二重には足さない
+        let entered = calculate(["shousangen"], [.yakuhaiCountChanged(2)])
+        #expect(entered.totalHan == 4)
+    }
+
+    @Test("小三元を外すと、自動で付いた役牌も外れる")
+    func removingShousangenRemovesYakuhai() {
+        let state = calculate(["shousangen"])
+        reducer.reduce(state: state, intent: .yakuTapped("shousangen"))
+        #expect(state.effectiveYakuhaiCount == 0)
+        #expect(!state.hasYaku)
     }
 }

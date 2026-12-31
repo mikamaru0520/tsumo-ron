@@ -29,6 +29,11 @@ public enum YakuRules {
         }
     }
 
+    /// 役の形に必ず含まれる役牌の翻数（小三元は三元牌の刻子が2つある）
+    public static func includedYakuhaiCount(of id: String) -> Int {
+        id == "shousangen" ? 2 : 0
+    }
+
     // MARK: - Private
 
     /// 片方の役から見た組み合わせ（逆向きは conflictTable で補う）
