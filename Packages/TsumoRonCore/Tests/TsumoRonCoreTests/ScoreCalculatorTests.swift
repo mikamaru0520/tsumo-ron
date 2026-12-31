@@ -276,11 +276,12 @@ struct ScoreCalculatorTests {
     func yakumanIgnoresOthers() {
         let daisangen = Yaku(id: "daisangen", name: "大三元", han: 13, isYakuman: true)
         let tsuuiisou = Yaku(id: "tsuuiisou", name: "字一色", han: 13, isYakuman: true)
-        let daisuushii = Yaku(id: "daisuushii", name: "大四喜", han: 26, isYakuman: true)
+        let daisuushii = Yaku(id: "daisuushii", name: "大四喜", han: 13, isYakuman: true)
         let dora = Yaku(id: "dora", name: "ドラ", han: 13)
 
         #expect(childRon([daisangen, dora]) == 32000)
         #expect(childRon([daisangen, tsuuiisou]) == 64000)
-        #expect(childRon([daisuushii]) == 64000)
+        #expect(childRon([daisuushii]) == 32000)
+        #expect(childRon([daisuushii, tsuuiisou]) == 64000)
     }
 }

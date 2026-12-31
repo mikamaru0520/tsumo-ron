@@ -316,9 +316,9 @@ extension YakuDefinition {
             id: "daisuushii",
             name: "大四喜",
             ruby: "ダイスーシー",
-            menzenHan: 26,
-            nakiHan: 26,
-            description: "東・南・西・北すべての刻子を作ります。風牌4種すべてが刻子のダブル役満です。"
+            menzenHan: 13,
+            nakiHan: 13,
+            description: "東・南・西・北すべての刻子を作ります。風牌4種すべてが刻子の役満です。"
         ),
 
         "tsuuiisou": YakuDefinition(
@@ -403,9 +403,9 @@ extension YakuDefinition {
     /// すべての役を画面に並べる順番で返す
     public static let ordered: [YakuDefinition] = displayOrder.compactMap { definitions[$0] }
 
-    /// 門前の翻数ごとにまとめた役（役満は倍役満も含めて13翻にまとめる）
+    /// 門前の翻数ごとにまとめた役
     public static let groupedByHan: [(han: Int, yaku: [YakuDefinition])] = {
-        let groups = Dictionary(grouping: ordered) { min($0.menzenHan, 13) }
+        let groups = Dictionary(grouping: ordered, by: \.menzenHan)
         return groups.keys.sorted().map { (han: $0, yaku: groups[$0] ?? []) }
     }()
 }

@@ -300,10 +300,10 @@ struct ContentView: View {
                         .foregroundStyle(Color.appTextSecondary)
                 } else {
                     Picker("", selection: Binding(
-                        get: { state.fu },
+                        get: { state.effectiveFu },
                         set: { send(.fuChanged($0)) }
                     )) {
-                        ForEach(AppState.selectableFu, id: \.self) { fu in
+                        ForEach(state.availableFu, id: \.self) { fu in
                             Text("\(fu)符").tag(fu)
                         }
                     }

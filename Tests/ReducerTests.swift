@@ -373,10 +373,10 @@ struct ReducerTests {
 
     @Test("切り上げ満貫の設定が計算に反映される")
     func kiriageSettingAffectsScore() {
-        let off = calculate(["honitsu", "riichi"])
+        let off = calculate(["honitsu", "pinfu"])
         #expect(off.calculatedScore?.payment.totalPoints == 7700)
 
-        let on = calculate(["honitsu", "riichi"], [.kiriageChanged(true)])
+        let on = calculate(["honitsu", "pinfu"], [.kiriageChanged(true)])
         #expect(on.calculatedScore?.payment.totalPoints == 8000)
     }
 
@@ -613,5 +613,30 @@ struct ReducerTests {
         reducer.reduce(state: state, intent: .yakuTapped("shousangen"))
         #expect(state.effectiveYakuhaiCount == 0)
         #expect(!state.hasYaku)
+    }
+
+    @Test("門前ロンは40符以上になり、30符は選べない")
+    func menzenRonNeeds40Fu() {
+        let state = calculate(["riichi"])
+        #expect(state.calculatedScore?.hand.fu == 40)
+        #expect(state.calculatedScore?.payment.totalPoints == 1300)
+        #expect(state.availableFu.first == 40)
+
+        // 鳴くと30符に戻る
+        let open = calculate(["tanyao"], [.nakiToggled])
+        #expect(open.calculatedScore?.hand.fu == 30)
+        #expect(open.availableFu.first == 30)
+    }
+
+    @Test("最低より高い符を選んでいれば、その符で計算する")
+    func higherFuIsKept() {
+        let state = calculate(["riichi"], [.fuChanged(60)])
+        #expect(state.calculatedScore?.hand.fu == 60)
+    }
+
+    @Test("大四喜は役満1つ分になる")
+    func daisuushiiIsSingleYakuman() {
+        #expect(calculate(["daisuushii"]).calculatedScore?.payment.totalPoints == 32000)
+        #expect(calculate(["daisuushii", "tsuuiisou"]).calculatedScore?.payment.totalPoints == 64000)
     }
 }

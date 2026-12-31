@@ -6,7 +6,7 @@ final class AppState {
     var selectedYaku: Set<String> = []  // 選択された役のID
     var yakuhaiCount: Int = 0           // 入力された役牌の数（0-4）
     var doraCount: Int = 0              // ドラの数
-    var fu: Int = 30
+    var fu: Int = 30                    // 入力された符
     var playerType: PlayerType = .nonDealer
     var winType: WinType = .ron
     var isNaki: Bool = false            // 鳴きありか
@@ -66,9 +66,25 @@ final class AppState {
         return nil
     }
 
+    /// 選んだ役と和了り方で最も低くなる符
+    var minimumFu: Int {
+        let fu = FuRules.minimumFu(
+            yakuIds: selectedYaku,
+            yakuhaiCount: effectiveYakuhaiCount,
+            isMenzen: !isNaki,
+            winType: winType
+        )
+        return min(fu, Self.selectableFu.last ?? fu)
+    }
+
+    /// 今の役と和了り方で選べる符
+    var availableFu: [Int] {
+        Self.selectableFu.filter { $0 >= minimumFu }
+    }
+
     /// 計算に使う符
     var effectiveFu: Int {
-        fixedFu ?? fu
+        fixedFu ?? max(fu, minimumFu)
     }
 
     /// 点数に数える役（役牌・ドラを含む）
