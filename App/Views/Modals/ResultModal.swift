@@ -3,8 +3,11 @@ import TsumoRonCore
 
 struct ResultModal: View {
     let score: Score
+    var hasIgnoredYaku = false  // 役満のため数えなかった役やドラがあるか
     let onDismiss: () -> Void
     let onReset: () -> Void
+
+    @State private var hasMoreBelow = false  // 下に続きがあるか
 
     var body: some View {
         ModalCard(title: "計算結果", maxHeight: 704, onDismiss: onDismiss) {
@@ -39,9 +42,15 @@ struct ResultModal: View {
                     // 役の一覧（内訳）
                     if !score.hand.yaku.isEmpty {
                         VStack(alignment: .leading, spacing: Space.medium) {
-                            Text("内訳")
+                            Text("内訳（\(score.hand.yaku.count)件）")
                                 .font(.system(size: 18, weight: .bold, design: .rounded))
                                 .foregroundStyle(Color.appTextPrimary)
+
+                            if hasIgnoredYaku {
+                                Text("役満のため、ほかの役とドラは数えません")
+                                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                                    .foregroundStyle(Color.appTextSecondary)
+                            }
 
                             VStack(spacing: 0) {
                                 ForEach(Array(score.hand.yaku.enumerated()), id: \.element.id) { index, yaku in
@@ -63,7 +72,7 @@ struct ResultModal: View {
                                             .foregroundStyle(Color.appPrimary)
                                     }
                                     .padding(.horizontal, Space.medium)
-                                    .padding(.vertical, Space.medium)
+                                    .padding(.vertical, Space.small)
 
                                     if index < score.hand.yaku.count - 1 {
                                         Divider()
@@ -80,6 +89,17 @@ struct ResultModal: View {
                     }
                 }
                 .padding(.vertical, Space.medium)
+            }
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentSize.height - geometry.visibleRect.maxY > 8
+            } action: { _, hasMore in
+                withAnimation(.easeOut(duration: 0.2)) {
+                    hasMoreBelow = hasMore
+                }
+            }
+            .overlay(alignment: .bottom) {
+                scrollHint
+                    .opacity(hasMoreBelow ? 1 : 0)
             }
         } footer: {
             // スクロールしても常に表示
@@ -124,6 +144,20 @@ struct ResultModal: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    /// 下に続きがあることを示す、ぼかしと矢印
+    private var scrollHint: some View {
+        LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom)
+            .frame(height: 48)
+            .overlay(alignment: .bottom) {
+                Image(systemName: "chevron.compact.down")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(Color.appTextSecondary)
+                    .padding(.bottom, Space.small)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var totalPointsView: some View {

@@ -114,6 +114,13 @@ final class AppState {
         return yaku
     }
 
+    /// 役満のため、数えなかった役・役牌・ドラがあるか
+    var hasYakuIgnoredByYakuman: Bool {
+        let counted = countedYaku
+        guard counted.contains(where: \.isYakuman) else { return false }
+        return selectedYaku.count > counted.count || effectiveYakuhaiCount > 0 || doraCount > 0
+    }
+
     /// 点数に数える役の合計翻数
     var totalHan: Int {
         countedYaku.reduce(0) { $0 + $1.han }

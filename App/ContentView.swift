@@ -48,6 +48,7 @@ struct ContentView: View {
                 ModalOverlay {
                     ResultModal(
                         score: score,
+                        hasIgnoredYaku: state.hasYakuIgnoredByYakuman,
                         onDismiss: { send(.modalDismissed) },
                         onReset: { send(.resetTapped) }
                     )

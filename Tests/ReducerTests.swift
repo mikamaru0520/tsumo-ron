@@ -639,4 +639,14 @@ struct ReducerTests {
         #expect(calculate(["daisuushii"]).calculatedScore?.payment.totalPoints == 32000)
         #expect(calculate(["daisuushii", "tsuuiisou"]).calculatedScore?.payment.totalPoints == 64000)
     }
+
+    @Test("役満のため数えなかった役やドラがあるかが分かる")
+    func ignoredYakuIsReported() {
+        #expect(!calculate(["kokushi"]).hasYakuIgnoredByYakuman)
+        #expect(!calculate(["daisangen", "tsuuiisou"]).hasYakuIgnoredByYakuman)
+        #expect(calculate(["kokushi", "riichi"]).hasYakuIgnoredByYakuman)
+        #expect(calculate(["kokushi"], [.doraCountChanged(1)]).hasYakuIgnoredByYakuman)
+        // 役満でなければ、すべて数える
+        #expect(!calculate(["riichi"], [.doraCountChanged(1)]).hasYakuIgnoredByYakuman)
+    }
 }
