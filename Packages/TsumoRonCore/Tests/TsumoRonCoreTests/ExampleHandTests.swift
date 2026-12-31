@@ -381,4 +381,27 @@ struct ExampleHandTests {
             #expect(tile.isTerminalOrHonor, "混老頭: すべて1・9牌または字牌")
         }
     }
+
+    @Test("和了牌の位置は、和了牌と同じ牌を1枚だけ指す")
+    func winningTileIndexPointsToWinningTile() throws {
+        for (id, example) in YakuExample.examples {
+            let index = try #require(example.winningTileIndex, "\(id): 和了牌が牌姿に含まれていない")
+            #expect(example.allTiles[index] == example.winningTile, "\(id)")
+        }
+    }
+
+    @Test("役満でない例は、4つとも暗刻にならない（四暗刻と区別する）")
+    func fourKoutsuExamplesAreCalled() {
+        for (id, example) in YakuExample.examples {
+            let concealed = example.melds.filter { $0.type == .koutsu && !$0.isCalled }
+            #expect(concealed.count < 4, "\(id)")
+        }
+    }
+
+    @Test("牌姿例がある役は、役の説明にも表示される")
+    func examplesAreConnected() {
+        for id in YakuExample.examples.keys where id != YakuRules.yakuhaiId {
+            #expect(YakuDefinition.definitions[id]?.example != nil, "\(id)")
+        }
+    }
 }

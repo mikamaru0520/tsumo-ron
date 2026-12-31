@@ -148,7 +148,7 @@ struct ReducerTests {
     func calculateWithYakuhaiAndDora() {
         let state = AppState()
 
-        reducer.reduce(state: state, intent: .yakuTapped("tanyao"))
+        reducer.reduce(state: state, intent: .yakuTapped("riichi"))
         reducer.reduce(state: state, intent: .yakuhaiCountChanged(1))
         reducer.reduce(state: state, intent: .doraCountChanged(2))
         reducer.reduce(state: state, intent: .calculateTapped)
@@ -223,8 +223,8 @@ struct ReducerTests {
     func totalHanCalculation() {
         let state = AppState()
 
-        // タンヤオ（1翻）+ 役牌（2翻）+ ドラ（3翻）
-        reducer.reduce(state: state, intent: .yakuTapped("tanyao"))
+        // 立直（1翻）+ 役牌（2翻）+ ドラ（3翻）
+        reducer.reduce(state: state, intent: .yakuTapped("riichi"))
         reducer.reduce(state: state, intent: .yakuhaiCountChanged(2))
         reducer.reduce(state: state, intent: .doraCountChanged(3))
 
@@ -373,10 +373,10 @@ struct ReducerTests {
 
     @Test("切り上げ満貫の設定が計算に反映される")
     func kiriageSettingAffectsScore() {
-        let off = calculate(["honitsu", "tanyao"])
+        let off = calculate(["honitsu", "riichi"])
         #expect(off.calculatedScore?.payment.totalPoints == 7700)
 
-        let on = calculate(["honitsu", "tanyao"], [.kiriageChanged(true)])
+        let on = calculate(["honitsu", "riichi"], [.kiriageChanged(true)])
         #expect(on.calculatedScore?.payment.totalPoints == 8000)
     }
 
@@ -442,5 +442,100 @@ struct ReducerTests {
 
         defaults.set("penguin", forKey: "tileDesign")
         #expect(AppState(defaults: defaults).tileDesign == .realistic)
+    }
+
+    // MARK: - 役の組み合わせ
+
+    @Test("ツモだけ・ロンだけの役を選ぶと、ツモ/ロンが切り替わる", arguments: [
+        ("tsumo", WinType.tsumo), ("haitei", .tsumo), ("rinshan", .tsumo), ("tenhou", .tsumo), ("chiihou", .tsumo),
+        ("houtei", .ron), ("chankan", .ron)
+    ])
+    func yakuDecidesWinType(id: String, winType: WinType) {
+        let state = AppState()
+        state.winType = winType == .tsumo ? .ron : .tsumo
+        reducer.reduce(state: state, intent: .yakuTapped(id))
+        #expect(state.winType == winType)
+
+        // 反対に切り替えると役が外れる
+        reducer.reduce(state: state, intent: .winTypeChanged(winType == .tsumo ? .ron : .tsumo))
+        #expect(state.selectedYaku.isEmpty)
+    }
+
+    @Test("立直・平和・門前清自摸和は、ツモ/ロンを触らなくてもツモの2700点になる")
+    func menzenTsumoScoresAsTsumo() {
+        let state = calculate(["riichi", "pinfu", "tsumo"])
+        #expect(state.calculatedScore?.payment.totalPoints == 2700)
+    }
+
+    @Test("天和は親、地和は子に切り替わる")
+    func yakuDecidesPlayerType() {
+        let state = calculate(["tenhou"])
+        #expect(state.playerType == .dealer)
+        #expect(state.calculatedScore?.payment.totalPoints == 48000)
+
+        reducer.reduce(state: state, intent: .yakuTapped("chiihou"))
+        #expect(state.selectedYaku == ["chiihou"])
+        #expect(state.playerType == .nonDealer)
+
+        reducer.reduce(state: state, intent: .playerTypeChanged(.dealer))
+        #expect(state.selectedYaku.isEmpty)
+    }
+
+    @Test("喰いタンなしでは、鳴いた断么九を選べない")
+    func kuiTanOffDisablesOpenTanyao() {
+        // 選んだあとに設定を変えても、鳴いても外れる
+        let state = calculate(["tanyao"], [.nakiToggled])
+        reducer.reduce(state: state, intent: .kuiTanChanged(false))
+        #expect(state.selectedYaku.isEmpty)
+        #expect(!state.isSelectable("tanyao"))
+
+        // 門前なら選べる
+        reducer.reduce(state: state, intent: .nakiToggled)
+        #expect(state.isSelectable("tanyao"))
+        reducer.reduce(state: state, intent: .yakuTapped("tanyao"))
+        reducer.reduce(state: state, intent: .nakiToggled)
+        #expect(state.selectedYaku.isEmpty)
+    }
+
+    @Test("数え役満なしでは、13翻以上も三倍満になる")
+    func kazoeSettingAffectsScore() {
+        let off = calculate(["chinitsu"], [.kazoeChanged(false), .doraCountChanged(7)])
+        #expect(off.calculatedScore?.payment.totalPoints == 24000)
+
+        let on = calculate(["chinitsu"], [.doraCountChanged(7)])
+        #expect(on.calculatedScore?.payment.totalPoints == 32000)
+    }
+
+    @Test("一発は立直かダブル立直が必要")
+    func ippatsuNeedsRiichi() {
+        let state = AppState()
+        #expect(!state.isSelectable("ippatsu"))
+        reducer.reduce(state: state, intent: .yakuTapped("ippatsu"))
+        #expect(state.selectedYaku.isEmpty)
+
+        reducer.reduce(state: state, intent: .yakuTapped("riichi"))
+        reducer.reduce(state: state, intent: .yakuTapped("ippatsu"))
+        #expect(state.selectedYaku == ["riichi", "ippatsu"])
+
+        // ダブル立直と入れ替えても一発は残り、立直を外すと一発も外れる
+        reducer.reduce(state: state, intent: .yakuTapped("double_riichi"))
+        #expect(state.selectedYaku == ["double_riichi", "ippatsu"])
+        reducer.reduce(state: state, intent: .yakuTapped("double_riichi"))
+        #expect(state.selectedYaku.isEmpty)
+    }
+
+    @Test("役牌と同時に成立しない役は、片方しか選べない")
+    func yakuhaiConflicts() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuTapped("tanyao"))
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(1))
+        #expect(state.yakuhaiCount == 0)
+
+        reducer.reduce(state: state, intent: .yakuTapped("tanyao"))
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(1))
+        #expect(state.yakuhaiCount == 1)
+        #expect(!state.isSelectable("tanyao"))
+        reducer.reduce(state: state, intent: .yakuTapped("tanyao"))
+        #expect(state.selectedYaku.isEmpty)
     }
 }

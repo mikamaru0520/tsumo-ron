@@ -56,47 +56,36 @@ struct HandView: View {
         VStack(alignment: .leading, spacing: 8) {
             // 面子ごとに表示
             ForEach(Array(example.melds.enumerated()), id: \.offset) { index, meld in
-                HStack(spacing: 2) {
-                    ForEach(Array(meld.tiles.enumerated()), id: \.offset) { tileIndex, tile in
-                        TileView(
-                            tile,
-                            design: design,
-                            isWinning: tile == example.winningTile
-                        )
+                HStack(spacing: 8) {
+                    tileRow(meld.tiles, startIndex: example.melds[..<index].reduce(0) { $0 + $1.tiles.count })
+
+                    if meld.isCalled {
+                        Text("ポン")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Color.appTextSecondary)
                     }
                 }
             }
 
-            // 雀頭
-            if !example.pair.isEmpty && example.melds.isEmpty {
+            if example.melds.isEmpty {
                 // 七対子の場合
-                let pairs = stride(from: 0, to: example.pair.count, by: 2).map {
-                    Array(example.pair[$0..<min($0+2, example.pair.count)])
-                }
                 FlowLayout(spacing: 8) {
-                    ForEach(Array(pairs.enumerated()), id: \.offset) { pairIndex, pair in
-                        HStack(spacing: 2) {
-                            ForEach(Array(pair.enumerated()), id: \.offset) { tileIndex, tile in
-                                TileView(
-                                    tile,
-                                    design: design,
-                                    isWinning: tile == example.winningTile
-                                )
-                            }
-                        }
+                    ForEach(Array(stride(from: 0, to: example.pair.count, by: 2)), id: \.self) { start in
+                        tileRow(Array(example.pair[start..<min(start + 2, example.pair.count)]), startIndex: start)
                     }
                 }
             } else {
                 // 通常の雀頭
-                HStack(spacing: 2) {
-                    ForEach(Array(example.pair.enumerated()), id: \.offset) { index, tile in
-                        TileView(
-                            tile,
-                            design: design,
-                            isWinning: tile == example.winningTile
-                        )
-                    }
-                }
+                tileRow(example.pair, startIndex: example.melds.reduce(0) { $0 + $1.tiles.count })
+            }
+        }
+    }
+
+    /// 牌を横に並べる。startIndex は先頭の牌が牌姿全体の何番目か
+    private func tileRow(_ tiles: [Tile], startIndex: Int) -> some View {
+        HStack(spacing: 2) {
+            ForEach(Array(tiles.enumerated()), id: \.offset) { offset, tile in
+                TileView(tile, design: design, isWinning: startIndex + offset == example.winningTileIndex)
             }
         }
     }

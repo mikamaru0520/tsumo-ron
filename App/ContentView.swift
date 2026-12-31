@@ -267,7 +267,7 @@ struct ContentView: View {
                     send(.helpTapped(.yakuhai))
                 }
 
-                CountStepper(label: "役牌", count: state.yakuhaiCount, maxCount: 4) {
+                CountStepper(label: "役牌", count: state.yakuhaiCount, maxCount: state.maxYakuhaiCount) {
                     send(.yakuhaiCountChanged($0))
                 }
             }

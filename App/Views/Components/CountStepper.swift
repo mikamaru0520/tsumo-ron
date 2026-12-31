@@ -17,6 +17,7 @@ struct CountStepper: View {
                     .foregroundStyle(Color.appTextSecondary)
             }
             .disabled(count == 0)
+            .opacity(count == 0 ? 0.4 : 1)
             .accessibilityLabel("\(label)を減らす")
 
             Text("\(count)")
@@ -32,6 +33,7 @@ struct CountStepper: View {
                     .foregroundStyle(Color.appPrimary)
             }
             .disabled(count == maxCount)
+            .opacity(count == maxCount ? 0.4 : 1)
             .accessibilityLabel("\(label)を増やす")
         }
     }

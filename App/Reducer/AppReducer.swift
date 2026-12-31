@@ -11,7 +11,7 @@ final class AppReducer {
             handleYakuTapped(state: state, yakuId: yakuId)
 
         case .yakuhaiCountChanged(let count):
-            state.yakuhaiCount = max(0, min(4, count))
+            state.yakuhaiCount = max(0, min(state.maxYakuhaiCount, count))
 
         case .doraCountChanged(let count):
             state.doraCount = max(0, count)
@@ -22,24 +22,26 @@ final class AppReducer {
 
         case .playerTypeChanged(let playerType):
             state.playerType = playerType
+            // 親だけ・子だけの役を外す
+            state.selectedYaku = state.selectedYaku.filter {
+                (YakuRules.requiredPlayerType(of: $0) ?? playerType) == playerType
+            }
 
         case .winTypeChanged(let winType):
             state.winType = winType
+            // ツモだけ・ロンだけの役を外す
+            state.selectedYaku = state.selectedYaku.filter {
+                (YakuRules.requiredWinType(of: $0) ?? winType) == winType
+            }
 
         case .nakiToggled:
             state.isNaki.toggle()
-            // 鳴きありにした場合、門前専用役を除外
-            if state.isNaki {
-                state.selectedYaku = state.selectedYaku.filter { yakuId in
-                    if let def = YakuDefinition.definitions[yakuId] {
-                        return !def.isMenzenOnly
-                    }
-                    return false
-                }
-            }
+            // 鳴きありにした場合、門前専用役などを除外
+            removeUnavailableYaku(state: state)
 
         case .kuiTanChanged(let value):
             state.kuiTan = value
+            removeUnavailableYaku(state: state)
 
         case .kiriageChanged(let value):
             state.kiriage = value
@@ -78,42 +80,30 @@ final class AppReducer {
     private func handleYakuTapped(state: AppState, yakuId: String) {
         if state.selectedYaku.contains(yakuId) {
             state.selectedYaku.remove(yakuId)
-        } else {
-            // 相反する役を先に削除
-            removeConflictingYaku(state: state, newYakuId: yakuId)
+            // 立直を外したら一発も外す
+            removeUnavailableYaku(state: state)
+            return
+        }
 
-            // その後で選択可能かチェック（鳴きあり時の門前専用役など）
-            if state.isSelectable(yakuId) {
-                state.selectedYaku.insert(yakuId)
-            }
+        guard state.isAvailable(yakuId) else { return }
+
+        // 同時に成立しない役と入れ替える
+        state.selectedYaku.subtract(YakuRules.conflicts(with: yakuId))
+        state.selectedYaku.insert(yakuId)
+        removeUnavailableYaku(state: state)
+
+        // 役に合わせてツモ/ロン・親/子を切り替える
+        if let winType = YakuRules.requiredWinType(of: yakuId) {
+            state.winType = winType
+        }
+        if let playerType = YakuRules.requiredPlayerType(of: yakuId) {
+            state.playerType = playerType
         }
     }
 
-    private func removeConflictingYaku(state: AppState, newYakuId: String) {
-        switch newYakuId {
-        case "pinfu":
-            state.selectedYaku.remove("chiitoitsu")
-        case "chiitoitsu":
-            state.selectedYaku.remove("pinfu")
-        case "ryanpeikou":
-            state.selectedYaku.remove("iipeikou")
-        case "iipeikou":
-            state.selectedYaku.remove("ryanpeikou")
-        case "junchan":
-            state.selectedYaku.remove("chantai")
-        case "chantai":
-            state.selectedYaku.remove("junchan")
-        case "chinitsu":
-            state.selectedYaku.remove("honitsu")
-        case "honitsu":
-            state.selectedYaku.remove("chinitsu")
-        case "riichi":
-            state.selectedYaku.remove("double_riichi")
-        case "double_riichi":
-            state.selectedYaku.remove("riichi")
-        default:
-            break
-        }
+    /// 条件を満たさなくなった役を外す
+    private func removeUnavailableYaku(state: AppState) {
+        state.selectedYaku = state.selectedYaku.filter { state.isAvailable($0) }
     }
 
     private func handleCalculate(state: AppState) {
@@ -124,7 +114,7 @@ final class AppReducer {
             winType: state.winType
         )
 
-        state.calculatedScore = calculator.calculate(hand: hand, kiriageMangan: state.kiriage)
+        state.calculatedScore = calculator.calculate(hand: hand, kiriageMangan: state.kiriage, kazoeYakuman: state.kazoe)
 
         // 他のモーダルを閉じてから開く
         state.isSettingsPresented = false

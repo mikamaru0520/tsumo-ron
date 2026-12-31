@@ -16,4 +16,9 @@ public struct Hand: Sendable {
     public var totalHan: Int {
         yaku.reduce(0) { $0 + $1.han }
     }
+
+    /// 役満を含むか（数え役満は含まない）。役満の点数に符は関係しない
+    public var isYakuman: Bool {
+        yaku.contains(where: \.isYakuman)
+    }
 }

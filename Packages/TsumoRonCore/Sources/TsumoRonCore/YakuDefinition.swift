@@ -260,7 +260,8 @@ extension YakuDefinition {
             ruby: "サンアンコ",
             menzenHan: 2,
             nakiHan: 2,
-            description: "暗刻（鳴かずに作った刻子）を3つ揃えます。ポンせずに自力で同じ牌を3枚集めた組が3つあることが条件です。"
+            description: "暗刻（鳴かずに作った刻子）を3つ揃えます。ポンせずに自力で同じ牌を3枚集めた組が3つあることが条件です。",
+            example: YakuExample.examples["sanankou"]
         ),
 
         "sankantsu": YakuDefinition(

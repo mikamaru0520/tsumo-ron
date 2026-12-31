@@ -22,7 +22,10 @@ struct ResultModal: View {
                         HStack(spacing: Space.medium) {
                             CapsuleBadge(text: "\(score.hand.totalHan)翻", systemImage: "star.fill", color: .appPrimary, fontSize: 16)
 
-                            CapsuleBadge(text: "\(score.hand.fu)符", systemImage: "square.grid.3x3.fill", color: .appAccent, fontSize: 16)
+                            // 役満の点数に符は関係しない
+                            if !score.hand.isYakuman {
+                                CapsuleBadge(text: "\(score.hand.fu)符", systemImage: "square.grid.3x3.fill", color: .appAccent, fontSize: 16)
+                            }
                         }
                     }
                     .padding(Space.large)

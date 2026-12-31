@@ -16,6 +16,11 @@ public struct YakuExample: Sendable {
         melds.flatMap(\.tiles) + pair
     }
 
+    /// 和了牌の位置（allTiles の何番目か）。同じ牌が複数あるときは最後の1枚とする
+    public var winningTileIndex: Int? {
+        allTiles.lastIndex(of: winningTile)
+    }
+
     /// 七対子の例を作成
     public static func chiitoitsu(pairs: [[Tile]], winningTile: Tile) -> YakuExample {
         YakuExample(melds: [], pair: pairs.flatMap { $0 }, winningTile: winningTile)
@@ -109,8 +114,8 @@ extension YakuExample {
             melds: [
                 .koutsu(.manzu(4)),
                 .koutsu(.pinzu(5)),
-                .koutsu(.souzu(9)),
-                .koutsu(.souzu(2))
+                .pon(.souzu(9)),
+                .pon(.souzu(2))
             ],
             pair: [.pinzu(7), .pinzu(7)],
             winningTile: .pinzu(7)
@@ -166,8 +171,8 @@ extension YakuExample {
             melds: [
                 .koutsu(.manzu(1)),
                 .koutsu(.pinzu(9)),
-                .koutsu(.souzu(9)),
-                .koutsu(.jihai(.ton))
+                .pon(.souzu(9)),
+                .pon(.jihai(.ton))
             ],
             pair: [.jihai(.pei), .jihai(.pei)],
             winningTile: .jihai(.pei)

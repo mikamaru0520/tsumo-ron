@@ -94,6 +94,11 @@ final class AppState {
 
     /// 指定された役が選択可能かどうか
     func isSelectable(_ yakuId: String) -> Bool {
+        isAvailable(yakuId) && YakuRules.conflicts(with: yakuId).isDisjoint(with: selectedYaku)
+    }
+
+    /// 選択中のほかの役を外せば選べる役かどうか（鳴き・ルール設定・役牌の条件だけを見る）
+    func isAvailable(_ yakuId: String) -> Bool {
         guard let def = YakuDefinition.definitions[yakuId] else { return false }
 
         // 鳴きありの場合、門前専用役は選択不可
@@ -101,47 +106,22 @@ final class AppState {
             return false
         }
 
-        // 平和と七対子は同時に選択不可
-        if yakuId == "pinfu" && selectedYaku.contains("chiitoitsu") {
-            return false
-        }
-        if yakuId == "chiitoitsu" && selectedYaku.contains("pinfu") {
+        // 喰いタンなしの場合、鳴いた断么九は成立しない
+        if isNaki && !kuiTan && yakuId == "tanyao" {
             return false
         }
 
-        // 一盃口と二盃口は同時に選択不可（二盃口が優先）
-        if yakuId == "iipeikou" && selectedYaku.contains("ryanpeikou") {
-            return false
-        }
-        if yakuId == "ryanpeikou" && selectedYaku.contains("iipeikou") {
+        // 一発は立直かダブル立直が必要
+        if yakuId == "ippatsu" && selectedYaku.isDisjoint(with: ["riichi", "double_riichi"]) {
             return false
         }
 
-        // チャンタと純チャンは同時に選択不可
-        if yakuId == "chantai" && selectedYaku.contains("junchan") {
-            return false
-        }
-        if yakuId == "junchan" && selectedYaku.contains("chantai") {
-            return false
-        }
+        return yakuhaiCount == 0 || !YakuRules.conflicts(with: yakuId).contains(YakuRules.yakuhaiId)
+    }
 
-        // 立直とダブル立直は同時に選択不可
-        if yakuId == "riichi" && selectedYaku.contains("double_riichi") {
-            return false
-        }
-        if yakuId == "double_riichi" && selectedYaku.contains("riichi") {
-            return false
-        }
-
-        // 混一色と清一色は同時に選択不可
-        if yakuId == "honitsu" && selectedYaku.contains("chinitsu") {
-            return false
-        }
-        if yakuId == "chinitsu" && selectedYaku.contains("honitsu") {
-            return false
-        }
-
-        return true
+    /// 選べる役牌の数の上限（役牌と同時に成立しない役を選んでいるときは0）
+    var maxYakuhaiCount: Int {
+        YakuRules.conflicts(with: YakuRules.yakuhaiId).isDisjoint(with: selectedYaku) ? 4 : 0
     }
 
     /// リセット

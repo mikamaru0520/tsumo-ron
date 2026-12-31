@@ -8,10 +8,12 @@ public enum MeldType: Sendable {
 public struct Meld: Sendable, Hashable {
     public let tiles: [Tile]
     public let type: MeldType
+    public let isCalled: Bool  // 鳴いて作った面子か
 
-    public init(tiles: [Tile], type: MeldType) {
+    public init(tiles: [Tile], type: MeldType, isCalled: Bool = false) {
         self.tiles = tiles
         self.type = type
+        self.isCalled = isCalled
     }
 
     /// 順子を作成（同じ種類の連続する3枚）
@@ -22,5 +24,10 @@ public struct Meld: Sendable, Hashable {
     /// 刻子を作成（同じ牌3枚）
     public static func koutsu(_ tile: Tile) -> Meld {
         Meld(tiles: [tile, tile, tile], type: .koutsu)
+    }
+
+    /// ポンして作った刻子を作成
+    public static func pon(_ tile: Tile) -> Meld {
+        Meld(tiles: [tile, tile, tile], type: .koutsu, isCalled: true)
     }
 }
