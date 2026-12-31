@@ -29,8 +29,6 @@ struct TileView: View {
             switch design {
             case .realistic:
                 RealisticTileFace(tile: tile)
-            case .penguin:
-                PenguinTileFace(tile: tile)
             case .number:
                 NumberTileFace(tile: tile)
             }

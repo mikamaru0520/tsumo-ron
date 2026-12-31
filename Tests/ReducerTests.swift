@@ -417,9 +417,9 @@ struct ReducerTests {
         let state = AppState(defaults: defaults)
         #expect(state.tileDesign == .realistic)
 
-        reducer.reduce(state: state, intent: .tileDesignChanged(.penguin))
-        #expect(state.tileDesign == .penguin)
-        #expect(AppState(defaults: defaults).tileDesign == .penguin)
+        reducer.reduce(state: state, intent: .tileDesignChanged(.number))
+        #expect(state.tileDesign == .number)
+        #expect(AppState(defaults: defaults).tileDesign == .number)
     }
 
     @Test("リセットしても牌のデザインは変わらない")
@@ -432,5 +432,15 @@ struct ReducerTests {
         reducer.reduce(state: state, intent: .tileDesignChanged(.number))
         reducer.reduce(state: state, intent: .resetTapped)
         #expect(state.tileDesign == .number)
+    }
+
+    @Test("なくなったデザインが保存されていたら、本物風に戻る")
+    func removedTileDesignFallsBack() throws {
+        let suiteName = "ReducerTests.removedTileDesignFallsBack"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        defaults.set("penguin", forKey: "tileDesign")
+        #expect(AppState(defaults: defaults).tileDesign == .realistic)
     }
 }
