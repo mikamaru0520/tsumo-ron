@@ -23,7 +23,7 @@ struct RubyText: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             // ルビ（小さい文字）
             Text(ruby)
                 .font(.system(size: fontSize * 0.5, weight: .medium, design: .rounded))
