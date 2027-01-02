@@ -19,3 +19,6 @@ Package.resolved
 .DS_Store
 .AppleDouble
 .LSOverride
+
+# Claude Code（個人の設定）
+.claude/settings.local.json
