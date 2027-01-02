@@ -9,13 +9,15 @@ struct CountStepper: View {
     let onChange: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: Space.medium) {
+        HStack(spacing: 0) {
             Button {
                 onChange(count - 1)
             } label: {
                 Image(systemName: "minus.circle.fill")
                     .font(.system(size: 24))
                     .foregroundStyle(Color.appTextSecondary)
+                    .frame(width: 48, height: 48)
+                    .contentShape(.rect)
             }
             .disabled(count <= minCount)
             .opacity(count <= minCount ? 0.4 : 1)
@@ -32,11 +34,16 @@ struct CountStepper: View {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: 24))
                     .foregroundStyle(Color.appPrimary)
+                    .frame(width: 48, height: 48)
+                    .contentShape(.rect)
             }
             .disabled(count == maxCount)
             .opacity(count == maxCount ? 0.4 : 1)
             .accessibilityLabel("\(label)を増やす")
         }
+        // 押せる範囲だけを広げ、行の高さと右端の位置は変えない
+        .padding(.vertical, -Space.small)
+        .padding(.trailing, -Space.small)
     }
 }
 

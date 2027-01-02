@@ -10,7 +10,12 @@ struct HelpButton: View {
             Image(systemName: "questionmark.circle.fill")
                 .font(.system(size: 24))
                 .foregroundStyle(Color.appAccentYellow)
+                .frame(width: 48, height: 48)
+                .contentShape(.rect)
         }
+        // 押せる範囲だけを広げ、見た目の余白は増やさない
+        .padding(.horizontal, -Space.small)
+        .padding(.vertical, -Space.small)
         .accessibilityLabel("\(label)の説明")
     }
 }

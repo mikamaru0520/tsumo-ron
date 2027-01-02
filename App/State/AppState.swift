@@ -40,6 +40,11 @@ final class AppState {
     }
     private let defaults: UserDefaults?
 
+    // 役を外したときに元へ戻すための記録
+    var winTypeSwitch: AutoSwitch<WinType>? = nil
+    var playerTypeSwitch: AutoSwitch<PlayerType>? = nil
+    var yakuhaiCountBeforeIncluded: Int? = nil  // 小三元を選ぶ前の役牌の数
+
     // 計算結果
     var calculatedScore: Score? = nil
 
@@ -66,10 +71,25 @@ final class AppState {
         return nil
     }
 
+    /// 選んだ役と和了り方なら、必ず一緒に付く役
+    var impliedYaku: Set<String> {
+        YakuRules.impliedYaku(
+            by: selectedYaku,
+            yakuhaiCount: effectiveYakuhaiCount,
+            isMenzen: !isNaki,
+            winType: winType
+        )
+    }
+
+    /// 選んだ役と、必ず一緒に付く役
+    var effectiveYaku: Set<String> {
+        selectedYaku.union(impliedYaku)
+    }
+
     /// 選んだ役と和了り方で最も低くなる符
     var minimumFu: Int {
         let fu = FuRules.minimumFu(
-            yakuIds: selectedYaku,
+            yakuIds: effectiveYaku,
             yakuhaiCount: effectiveYakuhaiCount,
             isMenzen: !isNaki,
             winType: winType
@@ -90,7 +110,8 @@ final class AppState {
     /// 点数に数える役（役牌・ドラを含む）
     /// 役満があるときは、通常の役・役牌・ドラを数えない
     var countedYaku: [Yaku] {
-        let definitions = YakuDefinition.ordered.filter { selectedYaku.contains($0.id) }
+        let yakuIds = effectiveYaku
+        let definitions = YakuDefinition.ordered.filter { yakuIds.contains($0.id) }
         var yaku = definitions.map { def in
             Yaku(
                 id: def.id,
@@ -118,7 +139,7 @@ final class AppState {
     var hasYakuIgnoredByYakuman: Bool {
         let counted = countedYaku
         guard counted.contains(where: \.isYakuman) else { return false }
-        return selectedYaku.count > counted.count || effectiveYakuhaiCount > 0 || doraCount > 0
+        return effectiveYaku.count > counted.count || effectiveYakuhaiCount > 0 || doraCount > 0
     }
 
     /// 点数に数える役の合計翻数
@@ -133,7 +154,13 @@ final class AppState {
 
     /// 指定された役が選択可能かどうか
     func isSelectable(_ yakuId: String) -> Bool {
-        isAvailable(yakuId) && YakuRules.conflicts(with: yakuId).isDisjoint(with: selectedYaku)
+        isAvailable(yakuId) && isPossible(selectedYaku.union([yakuId]))
+    }
+
+    /// 今の役牌の数のまま、1つの手で成立する役の組み合わせか
+    func isPossible(_ yakuIds: Set<String>) -> Bool {
+        let included = yakuIds.map(YakuRules.includedYakuhaiCount).max() ?? 0
+        return YakuRules.isPossible(yakuIds, yakuhaiCount: max(yakuhaiCount, included))
     }
 
     /// 選択中のほかの役を外せば選べる役かどうか（鳴き・ルール設定・役牌の条件だけを見る）
@@ -168,9 +195,9 @@ final class AppState {
         max(yakuhaiCount, minYakuhaiCount)
     }
 
-    /// 選べる役牌の数の上限（役牌と同時に成立しない役を選んでいるときは0）
+    /// 選べる役牌の数の上限（選んだ役と同時に成立する範囲）
     var maxYakuhaiCount: Int {
-        YakuRules.conflicts(with: YakuRules.yakuhaiId).isDisjoint(with: selectedYaku) ? 4 : 0
+        YakuRules.maximumYakuhaiCount(with: selectedYaku)
     }
 
     /// リセット
@@ -186,5 +213,14 @@ final class AppState {
         isSettingsPresented = false
         helpTarget = nil
         calculatedScore = nil
+        winTypeSwitch = nil
+        playerTypeSwitch = nil
+        yakuhaiCountBeforeIncluded = nil
     }
+}
+
+/// 役を選んで自動で切り替わった、ツモ/ロン・親/子の記録
+struct AutoSwitch<Value> {
+    let yakuId: String   // 切り替えるきっかけになった役
+    let original: Value  // 切り替える前の値
 }

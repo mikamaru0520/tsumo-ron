@@ -600,7 +600,8 @@ struct ReducerTests {
         reducer.reduce(state: state, intent: .yakuhaiCountChanged(1))
         #expect(state.effectiveYakuhaiCount == 2)
         reducer.reduce(state: state, intent: .yakuhaiCountChanged(3))
-        #expect(state.totalHan == 5)
+        // 残りは1面子だけなので、混一色（3翻）も必ず付く
+        #expect(state.totalHan == 8)
 
         // すでに役牌2つを入れていても、二重には足さない
         let entered = calculate(["shousangen"], [.yakuhaiCountChanged(2)])
@@ -648,5 +649,104 @@ struct ReducerTests {
         #expect(calculate(["kokushi"], [.doraCountChanged(1)]).hasYakuIgnoredByYakuman)
         // 役満でなければ、すべて数える
         #expect(!calculate(["riichi"], [.doraCountChanged(1)]).hasYakuIgnoredByYakuman)
+    }
+
+    /// 操作を順に行い、計算した点数を返す
+    private func score(_ intents: [AppIntent]) -> Int? {
+        let state = AppState()
+        for intent in intents + [.calculateTapped] {
+            reducer.reduce(state: state, intent: intent)
+        }
+        return state.calculatedScore?.payment.totalPoints
+    }
+
+    @Test("必ず一緒に付く役も点数に数える")
+    func impliedYakuAreCounted() {
+        // 門前の対々和は、ツモなら四暗刻、ロンなら三暗刻も付く
+        #expect(score([.yakuTapped("toitoi"), .winTypeChanged(.tsumo)]) == 32000)
+        #expect(score([.yakuTapped("toitoi")]) == 8000)
+        // 鳴いた混老頭は対々和も付く
+        #expect(score([.nakiToggled, .yakuTapped("honroutou")]) == 8000)
+        // 鳴いて役牌4翻なら、刻子が3つあるので40符以上になる
+        #expect(score([.nakiToggled, .yakuhaiCountChanged(4)]) == 8000)
+    }
+
+    @Test("自動で付いた役は外せず、元の役を外すと一緒に外れる")
+    func impliedYakuFollowsSource() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuTapped("toitoi"))
+        #expect(state.impliedYaku == ["sanankou"])
+
+        reducer.reduce(state: state, intent: .yakuTapped("sanankou"))
+        #expect(state.selectedYaku == ["toitoi"])
+
+        reducer.reduce(state: state, intent: .yakuTapped("toitoi"))
+        #expect(state.effectiveYaku.isEmpty)
+    }
+
+    @Test("混老頭を選んでいても、七対子を選べる")
+    func honroutouWithChiitoitsu() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuTapped("honroutou"))
+        #expect(state.isSelectable("chiitoitsu"))
+        reducer.reduce(state: state, intent: .yakuTapped("chiitoitsu"))
+        #expect(state.effectiveYaku == ["honroutou", "chiitoitsu"])
+    }
+
+    @Test("役牌の数が多いと、面子が足りない役は選べない")
+    func yakuhaiCountLimitsYaku() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(4))
+        #expect(!state.isSelectable("sanshoku_doujun"))
+        reducer.reduce(state: state, intent: .yakuTapped("sanshoku_doujun"))
+        #expect(state.selectedYaku.isEmpty)
+
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(2))
+        reducer.reduce(state: state, intent: .yakuTapped("sanshoku_doujun"))
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(4))
+        #expect(state.yakuhaiCount == 2)
+    }
+
+    @Test("3つそろうと成立しない役は、3つ目を選べない")
+    func impossibleTripleIsNotSelectable() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuTapped("sanankou"))
+        reducer.reduce(state: state, intent: .yakuTapped("junchan"))
+        #expect(!state.isSelectable("chinitsu"))
+    }
+
+    @Test("役を外すと、自動で切り替わった親/子・ツモ/ロンが元に戻る")
+    func autoSwitchIsRestored() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuTapped("tenhou"))
+        #expect(state.playerType == .dealer && state.winType == .tsumo)
+        reducer.reduce(state: state, intent: .yakuTapped("tenhou"))
+        #expect(state.playerType == .nonDealer && state.winType == .ron)
+        #expect(state.selectedYaku.isEmpty)
+    }
+
+    @Test("自分で選び直した親/子・ツモ/ロンは、役を外しても変わらない")
+    func explicitChoiceIsKept() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuTapped("haitei"))
+        reducer.reduce(state: state, intent: .winTypeChanged(.tsumo))
+        reducer.reduce(state: state, intent: .yakuTapped("haitei"))
+        #expect(state.winType == .tsumo)
+    }
+
+    @Test("小三元を外すと、小三元の分の役牌も外れる")
+    func shousangenYakuhaiIsRemoved() {
+        let state = AppState()
+        reducer.reduce(state: state, intent: .yakuTapped("shousangen"))
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(3))
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(2))
+        reducer.reduce(state: state, intent: .yakuTapped("shousangen"))
+        #expect(state.effectiveYakuhaiCount == 0)
+
+        // 先に選んでいた役牌は残る
+        reducer.reduce(state: state, intent: .yakuhaiCountChanged(1))
+        reducer.reduce(state: state, intent: .yakuTapped("shousangen"))
+        reducer.reduce(state: state, intent: .yakuTapped("shousangen"))
+        #expect(state.effectiveYakuhaiCount == 1)
     }
 }

@@ -44,56 +44,62 @@ struct ContentView: View {
         .sensoryFeedback(.selection, trigger: state.helpTarget != nil)
         .overlay {
             // モーダル
-            if state.isResultPresented, let score = state.calculatedScore {
-                ModalOverlay {
-                    ResultModal(
-                        score: score,
-                        hasIgnoredYaku: state.hasYakuIgnoredByYakuman,
-                        onDismiss: { send(.modalDismissed) },
-                        onReset: { send(.resetTapped) }
-                    )
+            ZStack {
+                if state.isResultPresented, let score = state.calculatedScore {
+                    ModalOverlay {
+                        ResultModal(
+                            score: score,
+                            hasIgnoredYaku: state.hasYakuIgnoredByYakuman,
+                            onDismiss: { send(.modalDismissed) },
+                            onReset: { send(.resetTapped) }
+                        )
+                    }
                 }
-            }
 
-            if let helpTarget = state.helpTarget, case .yaku(let yakuId) = helpTarget {
-                ModalOverlay {
-                    YakuHelpModal(yakuId: yakuId, tileDesign: state.tileDesign) {
-                        send(.modalDismissed)
+                if let helpTarget = state.helpTarget, case .yaku(let yakuId) = helpTarget {
+                    ModalOverlay {
+                        YakuHelpModal(yakuId: yakuId, tileDesign: state.tileDesign) {
+                            send(.modalDismissed)
+                        }
+                    }
+                }
+
+                if let helpTarget = state.helpTarget, case .yakuhai = helpTarget {
+                    ModalOverlay {
+                        YakuhaiHelpModal {
+                            send(.modalDismissed)
+                        }
+                    }
+                }
+
+                if state.isSettingsPresented {
+                    ModalOverlay {
+                        SettingsModal(
+                            kuiTan: Binding(
+                                get: { state.kuiTan },
+                                set: { send(.kuiTanChanged($0)) }
+                            ),
+                            kiriage: Binding(
+                                get: { state.kiriage },
+                                set: { send(.kiriageChanged($0)) }
+                            ),
+                            kazoe: Binding(
+                                get: { state.kazoe },
+                                set: { send(.kazoeChanged($0)) }
+                            ),
+                            tileDesign: Binding(
+                                get: { state.tileDesign },
+                                set: { send(.tileDesignChanged($0)) }
+                            ),
+                            onDismiss: { send(.modalDismissed) }
+                        )
                     }
                 }
             }
-
-            if let helpTarget = state.helpTarget, case .yakuhai = helpTarget {
-                ModalOverlay {
-                    YakuhaiHelpModal {
-                        send(.modalDismissed)
-                    }
-                }
-            }
-
-            if state.isSettingsPresented {
-                ModalOverlay {
-                    SettingsModal(
-                        kuiTan: Binding(
-                            get: { state.kuiTan },
-                            set: { send(.kuiTanChanged($0)) }
-                        ),
-                        kiriage: Binding(
-                            get: { state.kiriage },
-                            set: { send(.kiriageChanged($0)) }
-                        ),
-                        kazoe: Binding(
-                            get: { state.kazoe },
-                            set: { send(.kazoeChanged($0)) }
-                        ),
-                        tileDesign: Binding(
-                            get: { state.tileDesign },
-                            set: { send(.tileDesignChanged($0)) }
-                        ),
-                        onDismiss: { send(.modalDismissed) }
-                    )
-                }
-            }
+            .animation(
+                .spring(response: 0.3, dampingFraction: 0.8),
+                value: [state.isResultPresented, state.isSettingsPresented, state.helpTarget != nil]
+            )
         }
     }
 
@@ -174,6 +180,10 @@ struct ContentView: View {
 
     @ViewBuilder
     private func yakuButtonRow(_ def: YakuDefinition) -> some View {
+        let isImplied = state.impliedYaku.contains(def.id)
+        let isOn = state.selectedYaku.contains(def.id) || isImplied
+        let isEnabled = isOn || state.isSelectable(def.id)
+
         HStack(spacing: Space.small) {
             // 役名ボタン
             Button {
@@ -188,24 +198,31 @@ struct ContentView: View {
                             ruby: ruby,
                             fontSize: 16,
                             fontWeight: .semibold,
-                            color: state.selectedYaku.contains(def.id) ? .white : Color.appTextPrimary
+                            color: isOn ? .white : Color.appTextPrimary
                         )
                     } else {
                         Text(def.name)
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                             .foregroundStyle(
-                                state.selectedYaku.contains(def.id) ? .white : Color.appTextPrimary
+                                isOn ? .white : Color.appTextPrimary
                             )
                     }
 
                     Spacer()
+
+                    // 選んだ役と一緒に必ず付く役
+                    if isImplied {
+                        Text("自動")
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.9))
+                    }
 
                     // 鳴き時の翻数
                     if state.isNaki, let nakiHan = def.nakiHan {
                         Text("\(nakiHan)翻")
                             .font(.system(size: 13, weight: .medium, design: .rounded))
                             .foregroundStyle(
-                                state.selectedYaku.contains(def.id)
+                                isOn
                                     ? .white.opacity(0.9)
                                     : Color.appTextSecondary
                             )
@@ -217,7 +234,7 @@ struct ContentView: View {
                 .background(
                     Capsule()
                         .fill(
-                            state.selectedYaku.contains(def.id)
+                            isOn
                                 ? Color.appPrimary
                                 : Color.appCardBackground
                         )
@@ -225,17 +242,18 @@ struct ContentView: View {
                 .overlay(
                     Capsule()
                         .strokeBorder(
-                            state.selectedYaku.contains(def.id)
+                            isOn
                                 ? Color.clear
                                 : Color.appPrimary.opacity(0.3),
                             lineWidth: 1.5
                         )
                 )
             }
-            .disabled(!state.isSelectable(def.id))
-            .opacity(state.isSelectable(def.id) ? 1.0 : 0.4)
-            .sensoryFeedback(.selection, trigger: state.selectedYaku.contains(def.id))
-            .accessibilityAddTraits(state.selectedYaku.contains(def.id) ? .isSelected : [])
+            .allowsHitTesting(!isImplied)
+            .disabled(!isEnabled)
+            .opacity(isEnabled ? 1.0 : 0.4)
+            .sensoryFeedback(.selection, trigger: isOn)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
 
             // ? ボタン
             HelpButton(label: def.name) {
@@ -300,7 +318,7 @@ struct ContentView: View {
                         .font(.system(size: 16, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.appTextSecondary)
                 } else {
-                    Picker("", selection: Binding(
+                    Picker("符", selection: Binding(
                         get: { state.effectiveFu },
                         set: { send(.fuChanged($0)) }
                     )) {
@@ -309,6 +327,7 @@ struct ContentView: View {
                         }
                     }
                     .pickerStyle(.menu)
+                    .labelsHidden()
                     .tint(Color.appPrimary)
                 }
             }
@@ -332,7 +351,7 @@ struct ContentView: View {
                     .font(.system(size: 14, weight: .medium, design: .rounded))
                     .foregroundStyle(Color.appTextSecondary)
 
-                Picker("", selection: Binding(
+                Picker("親/子", selection: Binding(
                     get: { state.playerType },
                     set: { send(.playerTypeChanged($0)) }
                 )) {
@@ -340,6 +359,7 @@ struct ContentView: View {
                     Text("子").tag(PlayerType.nonDealer)
                 }
                 .pickerStyle(.segmented)
+                .labelsHidden()
             }
             .settingRow()
 
@@ -349,7 +369,7 @@ struct ContentView: View {
                     .font(.system(size: 14, weight: .medium, design: .rounded))
                     .foregroundStyle(Color.appTextSecondary)
 
-                Picker("", selection: Binding(
+                Picker("ツモ/ロン", selection: Binding(
                     get: { state.winType },
                     set: { send(.winTypeChanged($0)) }
                 )) {
@@ -357,6 +377,7 @@ struct ContentView: View {
                     Text("ロン").tag(WinType.ron)
                 }
                 .pickerStyle(.segmented)
+                .labelsHidden()
             }
             .settingRow()
         }
